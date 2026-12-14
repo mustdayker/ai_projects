@@ -13,6 +13,7 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
+*.layout
 
 # Секреты и локальные настройки
 .env

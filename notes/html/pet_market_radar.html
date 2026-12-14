@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0e14">
+<meta name="description" content="Market Radar — план pet-проекта: data-платформа и AI-copilot рынка IT-вакансий.">
+<title>Market Radar — data-платформа + AI-copilot рынка IT-вакансий</title>
+<script>
+/* Применяем сохранённую тему до первой отрисовки, чтобы не было «вспышки» */
+(function(){try{var t=localStorage.getItem('mr-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+/* ============ ТЕМЫ ============ */
+:root, :root[data-theme="dark"]{
+  --bg:#0a0e14;
+  --bg-soft:#0e141c;
+  --surface:#121a24;
+  --surface-2:#16202c;
+  --border:#223041;
+  --border-soft:#1b2634;
+  --text:#e8eef5;
+  --muted:#9fb0c0;
+  --faint:#6b7a8d;
+  --accent:#34d399;
+  --accent-2:#22d3ee;
+  --accent-soft:rgba(52,211,153,.12);
+  --accent-2-soft:rgba(34,211,238,.10);
+  --accent-glow:rgba(52,211,153,.55);
+  --amber:#fbbf24;
+  --amber-soft:rgba(251,191,36,.09);
+  --code-bg:#0b1119;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{
+  --bg:#f6f7f4;
+  --bg-soft:#eef0ea;
+  --surface:#ffffff;
+  --surface-2:#f2f4ef;
+  --border:#dde2d8;
+  --border-soft:#e7eae2;
+  --text:#1c2733;
+  --muted:#566170;
+  --faint:#8a94a1;
+  --accent:#0c8f5f;
+  --accent-2:#0e7490;
+  --accent-soft:rgba(12,143,95,.10);
+  --accent-2-soft:rgba(14,116,144,.08);
+  --accent-glow:rgba(12,143,95,.40);
+  --amber:#b45309;
+  --amber-soft:rgba(180,83,9,.08);
+  --code-bg:#f0f2ec;
+  --shadow:0 8px 24px rgba(28,39,51,.08);
+}
+
+/* ============ БАЗА ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:17px;line-height:1.65;
+  background:var(--bg);
+  background-image:radial-gradient(1100px 480px at 75% -10%,var(--accent-soft),transparent 60%);
+  background-repeat:no-repeat;
+  color:var(--text);
+  transition:background-color .25s ease,color .25s ease;
+  scrollbar-color:var(--border) transparent;
+}
+::selection{background:var(--accent-soft);color:var(--text)}
+.container{max-width:880px;margin:0 auto;padding:0 22px}
+code,.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+code{font-size:.85em;background:var(--code-bg);border:1px solid var(--border-soft);border-radius:6px;padding:2px 6px;white-space:nowrap}
+strong{font-weight:650}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+a{color:var(--accent)}
+ul{padding-left:1.25em}
+li{margin:6px 0}
+li::marker{color:var(--accent)}
+
+/* ============ ФИКСИРОВАННЫЕ ЭЛЕМЕНТЫ ============ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+.theme-toggle{
+  position:fixed;top:16px;right:16px;z-index:50;
+  width:46px;height:46px;border-radius:13px;cursor:pointer;
+  display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  box-shadow:var(--shadow);
+  transition:border-color .2s,color .2s,background-color .25s,transform .15s;
+}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:root[data-theme="dark"] .icon-moon{display:none}
+:root[data-theme="light"] .icon-sun{display:none}
+
+/* ============ ШАПКА ============ */
+.hero{padding-top:92px}
+.hero-top{display:flex;align-items:center;gap:26px;margin-bottom:26px}
+.eyebrow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h1{font-size:clamp(2.3rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.08;
+  background:linear-gradient(92deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.subtitle{font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--muted);margin-top:8px;font-weight:500}
+.lead{font-size:1.08rem;color:var(--text);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;
+  padding:6px 13px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);white-space:nowrap}
+
+/* Радар */
+.radar{width:88px;height:88px;flex:none;border-radius:50%;position:relative;overflow:hidden;
+  border:1px solid var(--border);
+  background:
+    linear-gradient(var(--border-soft),var(--border-soft)) 50% 0/1px 100% no-repeat,
+    linear-gradient(var(--border-soft),var(--border-soft)) 0 50%/100% 1px no-repeat,
+    repeating-radial-gradient(circle at 50% 50%,transparent 0 13px,var(--border-soft) 13px 14px),
+    var(--surface);}
+.radar::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--accent-glow),transparent 75deg);
+  opacity:.45;animation:sweep 4.5s linear infinite;}
+.radar::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;
+  border-radius:50%;background:var(--accent);}
+.blip{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent-glow);animation:blink 4.5s infinite;}
+.b1{left:61%;top:27%}
+.b2{left:29%;top:63%;animation-delay:2.2s}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+
+/* ============ СЕКЦИИ ============ */
+section{margin-top:78px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.sec-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;font-weight:700;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);
+  padding:4px 9px;border-radius:8px;flex:none}
+h2{font-size:clamp(1.45rem,3.4vw,1.85rem);font-weight:750;letter-spacing:-.01em;line-height:1.25}
+h3{font-size:1.08rem;font-weight:700;letter-spacing:-.01em}
+.sec-intro{color:var(--muted);margin-bottom:18px;max-width:72ch}
+
+/* Карточки */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;
+  transition:background-color .25s,border-color .25s}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.why-card .icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);margin-bottom:12px}
+.why-card h3{margin-bottom:6px}
+.why-card p{font-size:.95rem;color:var(--muted)}
+.why-card p strong{color:var(--text)}
+
+.feat-card{display:flex;flex-direction:column;gap:6px}
+.feat-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.9rem;font-weight:700;
+  color:var(--accent);opacity:.4;line-height:1}
+.feat-card p{font-size:.95rem;color:var(--muted)}
+
+/* Карта стека */
+.stack{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:8px 22px}
+.stack-row{display:grid;grid-template-columns:158px 1fr;gap:14px;padding:12px 0;
+  border-bottom:1px solid var(--border-soft);align-items:baseline}
+.stack-row:last-child{border-bottom:none}
+.stack-label{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stack-val{font-size:.95rem}
+
+/* Таблица */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+th{text-align:left;padding:12px 16px;font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg-soft)}
+td:first-child{font-weight:650;white-space:nowrap}
+td.tech{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;white-space:nowrap}
+.after-table{margin-top:16px;color:var(--muted);font-size:.97rem}
+
+/* Фазы / таймлайн */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:11px;top:10px;bottom:10px;width:2px;
+  background:var(--border);border-radius:2px}
+.phase{position:relative;margin-bottom:22px}
+.phase:last-child{margin-bottom:0}
+.phase::before{content:'';position:absolute;left:-26px;top:26px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent)}
+.phase-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.weeks{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;font-weight:700;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);
+  padding:4px 10px;border-radius:999px;white-space:nowrap}
+.phase h3{font-size:1.15rem}
+.pipeline{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.83rem;
+  background:var(--code-bg);border:1px solid var(--border-soft);border-radius:10px;
+  padding:10px 14px;margin-bottom:12px;overflow-x:auto;white-space:nowrap;color:var(--text)}
+.phase ul{font-size:.96rem}
+.phase>p{font-size:.96rem}
+
+.story,.artifact,.callout{margin-top:14px;padding:12px 16px;border-radius:0 12px 12px 0;font-size:.95rem}
+.story{border-left:3px solid var(--accent);background:var(--accent-soft)}
+.artifact{border-left:3px solid var(--accent-2);background:var(--accent-2-soft)}
+.callout{border-left:3px solid var(--amber);background:var(--amber-soft);border-radius:12px}
+.lbl{display:block;font-size:.68rem;font-weight:750;text-transform:uppercase;letter-spacing:.11em;margin-bottom:4px}
+.story .lbl{color:var(--accent)}
+.artifact .lbl{color:var(--accent-2)}
+.callout .lbl{color:var(--amber)}
+
+/* AI vs руками */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo h3{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem;font-weight:600;
+  padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.hands{background:linear-gradient(180deg,var(--accent-soft),transparent 55%),var(--surface);
+  border-color:var(--accent)}
+.duo ul{font-size:.95rem}
+.ai-card li::marker{color:var(--faint)}
+.mode{margin-top:14px}
+.mode p{font-size:.96rem;color:var(--muted)}
+.mode p strong{color:var(--text)}
+.flow{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;
+  background:var(--code-bg);border:1px solid var(--border-soft);border-radius:8px;
+  padding:3px 10px;margin-top:8px;color:var(--accent)}
+
+/* Бюджет */
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.budget-grid h3{margin-bottom:10px}
+.budget-grid p,.budget-grid ul{font-size:.95rem}
+.resume{list-style:none;padding:0}
+.resume li{background:var(--surface);border:1px solid var(--border-soft);border-left:3px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0;font-size:.93rem}
+
+/* Финал */
+.rule{margin-top:80px;padding:30px 32px;border-radius:20px;border:1px solid var(--border);
+  background:linear-gradient(135deg,var(--accent-soft),var(--accent-2-soft)),var(--surface)}
+.rule .lbl{color:var(--accent);font-size:.72rem;margin-bottom:10px}
+.rule p{font-size:1.14rem;line-height:1.6}
+
+footer{margin:70px 0 46px;text-align:center;color:var(--faint);font-size:.83rem}
+footer .sep{margin:0 8px;opacity:.6}
+
+/* ============ АДАПТИВ ============ */
+@media (max-width:720px){
+  body{font-size:16px}
+  .hero{padding-top:80px}
+  .hero-top{gap:18px}
+  .radar{width:66px;height:66px}
+  .grid-2,.duo,.budget-grid{grid-template-columns:1fr}
+  .stack-row{grid-template-columns:1fr;gap:2px;padding:11px 0}
+  .theme-toggle{top:12px;right:12px;width:42px;height:42px}
+  section{margin-top:60px}
+  .rule{padding:24px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .radar::before,.blip{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+
+<button id="themeToggle" class="theme-toggle" type="button" aria-label="Включить светлую тему">
+  <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+  <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
+
+<header class="hero container">
+  <div class="hero-top">
+    <div class="radar" aria-hidden="true"><span class="blip b1"></span><span class="blip b2"></span></div>
+    <div>
+      <p class="eyebrow">Pet-проект · Data Engineering + AI</p>
+      <h1>Market Radar</h1>
+      <p class="subtitle">Data-платформа + AI-copilot рынка IT-вакансий</p>
+    </div>
+  </div>
+  <p class="lead">
+    End-to-end платформа, которая ежедневно собирает вакансии, строит governed-lakehouse и позволяет
+    AI-агенту отвечать на карьерные вопросы <strong>по проверенным данным, а не по галлюцинациям</strong>.
+    Проект буквально обслуживает вашу же дорожную карту обучения — и на собеседовании это звучит как
+    продукт, а не как «потыкал технологии»: именно так советуют фреймить портфолио — вокруг результатов
+    и end-to-end систем.
+  </p>
+  <div class="chips">
+    <span class="chip">~6 месяцев</span>
+    <span class="chip">5–7 ч/неделю</span>
+    <span class="chip">LLM ≈ $5–20/мес</span>
+    <span class="chip">Docker · 16 GB RAM комфортно</span>
+    <span class="chip">5 фаз</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Почему этот домен идеален</h2></div>
+    <div class="grid-2">
+      <div class="card why-card">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+        </div>
+        <h3>Реальные бесплатные данные</h3>
+        <p>Публичный API hh.ru (<code>api.hh.ru/vacancies</code>): поиск доступен без OAuth, нужен
+        User-Agent, есть пагинация и ограничение глубины выдачи — актуальные лимиты проверьте в доках.
+        Плюс GitHub API как второй источник. <strong>Никакого парсинга LinkedIn.</strong></p>
+      </div>
+      <div class="card why-card">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>Естественные «глубокие» задачи</h3>
+        <p>Вакансии меняются и закрываются → <strong>SCD2</strong>; кросс-постинг → <strong>дедупликация</strong>;
+        переобход выдачи → <strong>late data и идемпотентность</strong>.</p>
+      </div>
+      <div class="card why-card">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8"/></svg>
+        </div>
+        <h3>Структурированные + неструктурированные данные</h3>
+        <p>Зарплаты, грейды, регионы + тексты описаний → <strong>LLM-extraction и RAG</strong>.</p>
+      </div>
+      <div class="card why-card">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        </div>
+        <h3>Мета-эффект</h3>
+        <p>Копайлот отвечает «какая премия к зарплате за Iceberg vs Spark?» — вы
+        <strong>учитесь и зарабатываете interview-истории</strong> одновременно.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Продуктовые фичи</h2></div>
+    <p class="sec-intro">То, что показываете людям.</p>
+    <div class="grid-2">
+      <div class="card feat-card">
+        <span class="feat-num">01</span>
+        <h3>Дашборд</h3>
+        <p>Спрос на навыки, зарплаты по стеку / грейду / региону, тренды неделя-к-неделе.</p>
+      </div>
+      <div class="card feat-card">
+        <span class="feat-num">02</span>
+        <h3>AI-copilot</h3>
+        <p>Вопросы на естественном языке → агент ходит в governed-метрики через MCP,
+        отвечает с цитатами и ссылками на данные.</p>
+      </div>
+      <div class="card feat-card">
+        <span class="feat-num">03</span>
+        <h3>Gap-анализ</h3>
+        <p>Загружаете свое резюме → RAG сравнивает ваш профиль с рынком → «что учить дальше»
+        (снова синергия с роадмапом).</p>
+      </div>
+      <div class="card feat-card">
+        <span class="feat-num">04</span>
+        <h3>Weekly digest</h3>
+        <p>Агент генерирует обзор рынка, валидированный против семантического слоя.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Архитектура и стек</h2></div>
+    <div class="stack">
+      <div class="stack-row"><span class="stack-label">Источники</span><span class="stack-val">hh.ru API · GitHub API · FastAPI+Postgres (закладки/заметки юзера)</span></div>
+      <div class="stack-row"><span class="stack-label">Ингестия</span><span class="stack-val">dlt (microbatch) + Debezium → Redpanda (CDC из Postgres)</span></div>
+      <div class="stack-row"><span class="stack-label">Хранение</span><span class="stack-val">MinIO (S3) + Apache Iceberg + каталог (Lakekeeper / Polaris)</span></div>
+      <div class="stack-row"><span class="stack-label">Обработка</span><span class="stack-val">DuckDB + Polars (daily) · Spark (большой backfill) · Trino (serving)</span></div>
+      <div class="stack-row"><span class="stack-label">Модели</span><span class="stack-val">dbt (Kimball, SCD2) + MetricFlow (semantic layer)</span></div>
+      <div class="stack-row"><span class="stack-label">Оркестрация</span><span class="stack-val">Dagster (assets, partitions, backfills)</span></div>
+      <div class="stack-row"><span class="stack-label">Качество</span><span class="stack-val">data contracts + Soda/dbt tests + WAP через Iceberg branches</span></div>
+      <div class="stack-row"><span class="stack-label">Наблюдаемость</span><span class="stack-val">OpenLineage/Marquez + Elementary + Grafana (latency, freshness, $)</span></div>
+      <div class="stack-row"><span class="stack-label">AI-слой</span><span class="stack-val">LLM-extract навыков → Qdrant (hybrid RAG) → MCP-сервер → агент + evals</span></div>
+      <div class="stack-row"><span class="stack-label">Инфра</span><span class="stack-val">Docker Compose · uv · GitHub Actions · Terraform (опционально VPS)</span></div>
+      <div class="stack-row"><span class="stack-label">BI</span><span class="stack-val">Metabase или Evidence.dev</span></div>
+    </div>
+
+    <p class="sec-intro" style="margin-top:22px">Каждый слой закрывает конкретный «глубокий» навык из вашей матрицы:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Слой</th><th>Технология</th><th>Что тренируете глубоко</th></tr></thead>
+        <tbody>
+          <tr><td>Ingestion</td><td class="tech">dlt, Python</td><td>Идемпотентный инкремент, schema drift, late data</td></tr>
+          <tr><td>CDC</td><td class="tech">Debezium + Redpanda</td><td>Deletes/replay, дедуп, exactly-once vs at-least-once</td></tr>
+          <tr><td>Storage</td><td class="tech">Iceberg + каталог</td><td>Снапшоты, compaction, schema evolution, branches — стандарт индустрии 2026</td></tr>
+          <tr><td>Compute</td><td class="tech">DuckDB / Spark / Trino</td><td>Планы запросов, Parquet, партиционирование, <strong>выбор движка под задачу и цену</strong></td></tr>
+          <tr><td>Modeling</td><td class="tech">dbt + MetricFlow</td><td>Grain, SCD2, Kimball, метрики — самый высоко-leverage навык</td></tr>
+          <tr><td>Orchestration</td><td class="tech">Dagster</td><td>Partitions, <strong>backfill safety</strong>, asset-мышление</td></tr>
+          <tr><td>Quality</td><td class="tech">Contracts + Soda + WAP</td><td>Что проверять и почему; publish только после аудита</td></tr>
+          <tr><td>Observability</td><td class="tech">OpenLineage + Grafana</td><td>Freshness/SLO, lineage, стоимость как метрика</td></tr>
+          <tr><td>AI</td><td class="tech">Qdrant, MCP, evals</td><td>Chunking, hybrid search, faithfulness, token-бюджет, read-only доступы агента</td></tr>
+          <tr><td>Infra</td><td class="tech">Docker, GH Actions, Terraform</td><td>Концепции глубоко, yaml — AI</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="after-table">
+      Стек намеренно «востребованный мейнстрим»: Iceberg / dbt / Spark / Kafka-семейство /
+      Databricks-экосистема — то, что чаще всего требуют в вакансиях 2026, плюс агентный слой
+      (MCP, evals) — самый быстрорастущий кластер навыков.
+    </p>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Фазы</h2></div>
+    <p class="sec-intro">~6 месяцев по 5–7 ч/неделю, синхронно с роадмапом.</p>
+
+    <div class="timeline">
+
+      <article class="phase card">
+        <div class="phase-head"><span class="weeks">нед. 1–4</span><h3>Фаза 1 · Batch MVP</h3></div>
+        <div class="pipeline">hh API → dlt → Iceberg (MinIO) → dbt/DuckDB → Metabase</div>
+        <ul>
+          <li>Инкрементальная загрузка</li>
+          <li>SCD2 <code>dim_vacancy</code></li>
+          <li>Факт-снапшот зарплаты</li>
+          <li>5–7 базовых метрик</li>
+        </ul>
+        <div class="artifact"><span class="lbl">Артефакт</span>Рабочий дашборд + репозиторий.</div>
+        <div class="story"><span class="lbl">История для интервью</span>«Идемпотентный инкремент N тыс. вакансий/день, ноль дублей при перезапусках».</div>
+      </article>
+
+      <article class="phase card">
+        <div class="phase-head"><span class="weeks">нед. 5–8</span><h3>Фаза 2 · Надежность</h3></div>
+        <ul>
+          <li>Dagster с партициями по дням</li>
+          <li><strong>WAP через Iceberg branches</strong>: write → audit Soda-проверками → publish</li>
+          <li>Data contract с «продюсером»; OpenLineage</li>
+          <li>CI: dbt build + contract-check на PR</li>
+        </ul>
+        <div class="story"><span class="lbl">История для интервью</span>«Backfill 6 месяцев одной командой, плохие батчи останавливаются до публикации».</div>
+      </article>
+
+      <article class="phase card">
+        <div class="phase-head"><span class="weeks">нед. 9–12</span><h3>Фаза 3 · CDC и честный стриминг</h3></div>
+        <p>Мини-сервис FastAPI+Postgres (закладки/заметки) → Debezium → Redpanda → Iceberg merge.
+        Дедупликация, обработка deletes и replay.</p>
+        <div class="callout"><span class="lbl">Ключевой senior-ход</span>
+          Сравнить CDC-стриминг с microbatch раз в 5 минут по latency / стоимости / сложности
+          и <strong>письменно зафиксировать, где стриминг не нужен</strong> — это ровно тот
+          cost-aware judgment, который ценится.</div>
+      </article>
+
+      <article class="phase card">
+        <div class="phase-head"><span class="weeks">нед. 13–18</span><h3>Фаза 4 · AI-слой</h3></div>
+        <ul>
+          <li><strong>LLM-extraction навыков</strong> из описаний: structured outputs, prompt caching, таблица стоимости, golden set для точности.</li>
+          <li><strong>Embeddings → Qdrant</strong>: hybrid search + rerank, RAG с цитатами.</li>
+          <li><strong>MCP-сервер поверх семантического слоя</strong>: агент видит только governed-метрики и read-only поиск — семантика как фундамент доверия агентов.</li>
+          <li><strong>Evals</strong> (Ragas + свой golden set), token-бюджет и лимиты в Grafana.</li>
+        </ul>
+        <div class="story"><span class="lbl">История для интервью</span>«Агент отвечает по данным с faithfulness X, стоимость $Y/1k запросов, доступы ограничены».</div>
+      </article>
+
+      <article class="phase card">
+        <div class="phase-head"><span class="weeks">нед. 19–24</span><h3>Фаза 5 · Senior-полировка</h3></div>
+        <ul>
+          <li>Spark-backfill всей истории + бенчмарк <strong>DuckDB vs Spark vs Trino</strong> ($/мин/GB)</li>
+          <li>FinOps-отчет; PII-маскирование заметок</li>
+          <li>RFC / design docs на ключевые решения</li>
+          <li>Блог-пост + 3-минутное демо-видео</li>
+          <li>Опционально: Terraform-деплой на VPS</li>
+        </ul>
+        <div class="story"><span class="lbl">История для интервью</span>«Выбрал движки под бюджет, сэкономил $Z, вот измерения».</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Что делегировать AI, а что делать руками</h2></div>
+    <div class="duo">
+      <div class="card ai-card">
+        <h3>AI <span class="tag">делегируем, но проверяем</span></h3>
+        <ul>
+          <li>Коннекторы dlt</li>
+          <li>docker-compose</li>
+          <li>dbt staging-SQL</li>
+          <li>FastAPI CRUD</li>
+          <li>Конфиги Debezium</li>
+          <li>CI-yaml, фикстуры</li>
+          <li>Каркасы дашбордов</li>
+        </ul>
+      </div>
+      <div class="card hands">
+        <h3>Руками <span class="tag">это и есть обучение</span></h3>
+        <ul>
+          <li>Grain фактов и дизайн SCD2</li>
+          <li>Ключи идемпотентности / merge</li>
+          <li>Стратегия WAP</li>
+          <li>Определения метрик в семантическом слое</li>
+          <li>Дизайн evals и golden set</li>
+          <li>Решение batch-vs-streaming</li>
+          <li>Модель затрат</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mode">
+      <h3 style="margin-bottom:8px">Режим обучения</h3>
+      <p>Новые темы (CDC-семантики, внутренности Iceberg) — AI как репетитор («объясни почему»),
+      не автопилот: полное делегирование при обучении просаживает именно <strong>debugging-навык</strong>,
+      который нужен для ревью. В репозитории — <code>AGENTS.md</code> с контекстом и spec-driven workflow:</p>
+      <span class="flow">intent → review → correct → institutionalize</span>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Бюджет и метрики успеха</h2></div>
+    <div class="budget-grid">
+      <div class="card">
+        <h3>Деньги</h3>
+        <p>Всё локально в Docker (комфортно <strong>16 GB RAM</strong>; на 8 GB отложите
+        Debezium/Redpanda до фазы 3). API бесплатные. LLM — дешевая модель + кэширование
+        ≈ <strong>$5–20/мес</strong>. VPS опционально ~$10.</p>
+      </div>
+      <div class="card">
+        <h3>В резюме / на интервью</h3>
+        <ul class="resume">
+          <li>«N тыс. вакансий/день, backfill 6 мес без дублей»</li>
+          <li>«WAP остановил X% плохих батчей»</li>
+          <li>«extraction $Y/1k описаний при точности Z%»</li>
+          <li>«RAG faithfulness 0.8+»</li>
+          <li>«microbatch вместо стриминга сэкономил $E/мес»</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Если домен не заходит</h2></div>
+    <div class="card">
+      <p>Та же архитектура переносится один-в-один: <strong>финансовый копайлот</strong>
+      (банковские CSV/выписки + чеки-PDF → RAG; классика «загрузил транзакции → смоделировал → дашборд»)
+      или <strong>e-commerce copilot</strong> (синтетические заказы через CDC + отзывы → RAG для поддержки).</p>
+      <p>Но рынок вакансий выигрывает: <strong>реальные данные, личная польза и идеальная
+      interview-легенда</strong>.</p>
+    </div>
+  </section>
+
+  <div class="rule">
+    <span class="lbl">Главное правило</span>
+    <p><strong>Не стройте все 5 фаз сразу</strong> — начните с фазы 1 и доведите до работающего
+    дашборда за месяц. End-to-end работающая простая система бьет на интервью недостроенную
+    «идеальную» платформу.</p>
+  </div>
+
+</main>
+
+<footer class="container">
+  Market Radar<span class="sep">·</span>план pet-проекта<span class="sep">·</span>один HTML-файл, работает оффлайн
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement,
+      btn=document.getElementById('themeToggle'),
+      meta=document.querySelector('meta[name="theme-color"]'),
+      colors={dark:'#0a0e14',light:'#f6f7f4'};
+
+  function sync(){
+    var t=root.getAttribute('data-theme')||'dark',
+        label=t==='dark'?'Включить светлую тему':'Включить тёмную тему';
+    btn.setAttribute('aria-label',label);
+    btn.title=label;
+    if(meta)meta.setAttribute('content',colors[t]);
+  }
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t);
+    try{localStorage.setItem('mr-theme',t);}catch(e){}
+    sync();
+  });
+  sync();
+
+  /* Индикатор прогресса чтения */
+  var bar=document.getElementById('progress'),tick=false;
+  function paint(){
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){
+    if(!tick){tick=true;requestAnimationFrame(paint);}
+  },{passive:true});
+  window.addEventListener('resize',paint);
+  paint();
+})();
+</script>
+</body>
+</html>

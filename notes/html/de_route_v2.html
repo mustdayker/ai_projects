@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Куда расти дата-инженеру в эпоху AI</title>
+<style>
+:root {
+  --radius: 14px;
+  --maxw: 860px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --bg-soft: #11161d;
+  --bg-card: #151b24;
+  --bg-card-2: #1a2230;
+  --border: #242d3a;
+  --text: #e6e9ef;
+  --text-soft: #a8b3c2;
+  --text-faint: #7a8698;
+  --accent: #6ea8fe;
+  --accent-soft: rgba(110,168,254,.12);
+  --accent-2: #7ee0b8;
+  --accent-2-soft: rgba(126,224,184,.10);
+  --warn: #ffb454;
+  --warn-soft: rgba(255,180,84,.10);
+  --danger: #ff7b72;
+  --danger-soft: rgba(255,123,114,.09);
+  --shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+[data-theme="light"] {
+  --bg: #f6f7f9;
+  --bg-soft: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-2: #f0f3f7;
+  --border: #dfe3ea;
+  --text: #1c2430;
+  --text-soft: #4a5568;
+  --text-faint: #7a8698;
+  --accent: #1f5fd6;
+  --accent-soft: rgba(31,95,214,.08);
+  --accent-2: #0d8a5f;
+  --accent-2-soft: rgba(13,138,95,.08);
+  --warn: #b06a00;
+  --warn-soft: rgba(214,140,0,.08);
+  --danger: #c0392b;
+  --danger-soft: rgba(192,57,43,.07);
+  --shadow: 0 8px 24px rgba(20,30,50,.08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.65;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+  transition: background .25s ease, color .25s ease;
+}
+a { color: var(--accent); }
+
+/* ---------- header ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: var(--maxw); margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+.brand span { color: var(--accent); }
+#themeToggle {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: border-color .2s, transform .15s;
+}
+#themeToggle:hover { border-color: var(--accent); }
+#themeToggle:active { transform: scale(.96); }
+#themeToggle .icon { font-size: 15px; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px 90px; }
+
+.hero { padding: 64px 0 20px; }
+.kicker {
+  display: inline-block; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+}
+h1 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.2; margin: 0 0 16px; letter-spacing: -.5px; }
+.subtitle { color: var(--text-soft); font-size: 17.5px; max-width: 640px; margin: 0 0 30px; }
+
+section { margin-top: 58px; }
+.sec-label {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.sec-num {
+  font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); border-radius: 8px; padding: 3px 9px;
+}
+h2 { font-size: clamp(21px, 3vw, 26px); margin: 0; letter-spacing: -.3px; }
+.sec-desc { color: var(--text-faint); font-size: 14.5px; margin: 6px 0 22px; }
+
+/* ---------- cards & lists ---------- */
+.cards { display: grid; gap: 12px; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--text-soft); font-size: 15px; }
+.card p strong, .card li strong { color: var(--text); }
+
+.shift-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.shift-list li {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px 14px 46px; position: relative;
+  color: var(--text-soft); font-size: 15px; box-shadow: var(--shadow);
+}
+.shift-list li::before {
+  content: "→"; position: absolute; left: 17px; top: 13px;
+  color: var(--accent); font-weight: 700;
+}
+.shift-list li strong { color: var(--text); }
+
+.conclusion {
+  margin-top: 16px; border-left: 3px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 14px 18px; font-size: 15px; color: var(--text);
+}
+.conclusion b { color: var(--accent); }
+
+/* ---------- table ---------- */
+.table-scroll { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 14.5px; }
+th, td { text-align: left; padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+th {
+  background: var(--bg-card-2); font-size: 12.5px; text-transform: uppercase;
+  letter-spacing: .8px; color: var(--text-faint); white-space: nowrap;
+}
+td { color: var(--text-soft); }
+td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.pill {
+  display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px;
+}
+.pill.good { color: var(--accent-2); background: var(--accent-2-soft); }
+.pill.hot { color: var(--accent); background: var(--accent-soft); }
+.pill.risk { color: var(--warn); background: var(--warn-soft); }
+
+.callout {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-card); padding: 18px 20px; margin-top: 16px;
+  box-shadow: var(--shadow);
+}
+.callout.rec { border-left: 3px solid var(--accent-2); }
+.callout.warn { border-left: 3px solid var(--warn); }
+.callout .tag {
+  display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 8px; padding: 3px 10px; border-radius: 6px;
+}
+.callout.rec .tag { color: var(--accent-2); background: var(--accent-2-soft); }
+.callout.warn .tag { color: var(--warn); background: var(--warn-soft); }
+.callout p { margin: 0 0 8px; font-size: 15px; color: var(--text-soft); }
+.callout p:last-child { margin-bottom: 0; }
+.callout p strong { color: var(--text); }
+
+/* ---------- deep / shallow ---------- */
+.two-col { display: grid; gap: 16px; }
+@media (min-width: 760px) { .two-col { grid-template-columns: 1fr 1fr; } }
+.col-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.col-title .emoji { font-size: 17px; }
+ul.tight { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-soft); font-size: 14.5px; }
+ul.tight li strong { color: var(--text); }
+ul.tight li::marker { color: var(--accent); }
+ul.tight.green li::marker { color: var(--accent-2); }
+
+.deep-table td:first-child { white-space: normal; }
+
+/* ---------- roadmap ---------- */
+.budget {
+  text-align: center; color: var(--text-faint); font-size: 14.5px; margin-bottom: 26px;
+}
+.budget code, code {
+  font-family: var(--mono); font-size: .9em;
+  background: var(--bg-card-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 1px 6px; color: var(--accent);
+}
+.phases { display: grid; gap: 16px; }
+.phase {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+.phase-head {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 16px 20px; background: var(--bg-card-2); border-bottom: 1px solid var(--border);
+}
+.phase-badge {
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 4px 10px;
+}
+.phase-title { font-weight: 700; font-size: 16px; flex: 1; }
+.phase-time { font-size: 13px; color: var(--text-faint); font-family: var(--mono); }
+.phase-body { padding: 16px 20px; }
+.phase-body ul { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--text-soft); font-size: 14.5px; }
+.phase-body li strong { color: var(--text); }
+.phase-body li::marker { color: var(--accent); }
+.checkpoint {
+  margin-top: 14px; display: flex; gap: 10px; align-items: flex-start;
+  background: var(--accent-2-soft); border-radius: 10px; padding: 10px 14px;
+  font-size: 14px; color: var(--text);
+}
+.checkpoint .ck { color: var(--accent-2); font-weight: 700; flex-shrink: 0; }
+
+/* ---------- anti-patterns ---------- */
+.anti { counter-reset: anti; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.anti li {
+  counter-increment: anti; position: relative;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px 14px 58px;
+  color: var(--text-soft); font-size: 15px; box-shadow: var(--shadow);
+}
+.anti li::before {
+  content: counter(anti); position: absolute; left: 16px; top: 13px;
+  width: 26px; height: 26px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--danger-soft); color: var(--danger);
+  font-weight: 800; font-size: 13.5px; font-family: var(--mono);
+}
+.anti li strong { color: var(--text); }
+
+/* ---------- final ---------- */
+.final {
+  margin-top: 64px; text-align: center;
+  background: linear-gradient(135deg, var(--accent-soft), transparent 60%);
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 34px 28px;
+}
+.final .label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+.final p { font-size: 18px; max-width: 640px; margin: 12px auto 0; color: var(--text); line-height: 1.6; }
+.final b { color: var(--accent); }
+
+footer { text-align: center; color: var(--text-faint); font-size: 13px; margin-top: 40px; }
+
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px 70px; }
+  .topbar-inner { padding: 12px 16px; }
+  td:first-child { white-space: normal; }
+  .hero { padding: 44px 0 10px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">DE <span>→</span> AI <span>·</span> роадмап</div>
+    <button id="themeToggle" aria-label="Переключить тему">
+      <span class="icon" id="themeIcon">☀️</span><span id="themeLabel">Светлая</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <span class="kicker">Стратегия развития · Middle → Senior</span>
+    <h1>Куда расти дата-инженеру в эпоху AI</h1>
+    <p class="subtitle">Практичный разбор того, что обесценивается, что дорожает, и пошаговая дорожная карта на 12–24 месяца.</p>
+  </div>
+
+  <!-- 1 -->
+  <section id="s1">
+    <div class="sec-label"><span class="sec-num">01</span><h2>Что реально изменилось к концу 2026</h2></div>
+    <p class="sec-desc">Сначала зафиксируем сдвиги — они определяют, что обесценивается, а что дорожает.</p>
+    <ul class="shift-list">
+      <li><strong>Написание кода руками перестало быть ценностью.</strong> AI уже надёжно пишет production-grade SQL, Spark, dbt и Flink-код; работа сместилась в ревью, валидацию и формулирование того, <em>что</em> строить.</li>
+      <li><strong>Рынок требует AI-enabled систем,</strong> а не просто связки SQL + Python + Airflow. По опросу MIT Technology Review / Snowflake, дата-инженеры тратят ~37% времени на AI-проекты против 19% в 2023.</li>
+      <li><strong>Война форматов закончилась — Iceberg стал стандартом.</strong> Конкуренция Databricks и Snowflake переместилась на слой семантики и контекста: кто владеет смыслом данных, тот владеет доверием AI-агентов.</li>
+      <li><strong>AI автоматизирует «героизм»</strong> — триаж упавших пайплайнов, schema drift, ретраи. Но плохо решает, <em>что важно для бизнеса</em>: семантика, риск-толерантность и доверие остаются человеческими решениями.</li>
+    </ul>
+    <div class="conclusion">Главный вывод: <b>последнее, что автоматизируется — стратегия, семантика, governance и доверие; первое — синтаксис, клей-код, рутина и «тушение пожаров».</b></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <div class="sec-label"><span class="sec-num">02</span><h2>Вектор развития</h2></div>
+    <p class="sec-desc">Из middle есть три траектории.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Вектор</th><th>Суть</th><th>Перспектива</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>A. Platform → Senior/Staff</td>
+            <td>Lakehouse, надёжность, governance, стоимость платформы</td>
+            <td><span class="pill good">Высокая</span><br>платформы нужны как фундамент для агентов</td>
+          </tr>
+          <tr>
+            <td>B. AI Data Engineer</td>
+            <td>Данные <em>для</em> AI: RAG-пайплайны, неструктурированные данные, embeddings, feature stores, evals</td>
+            <td><span class="pill hot">Самая быстрорастущая ниша</span><br>гибрид DE + AI-инженерии</td>
+          </tr>
+          <tr>
+            <td>C. Product/Analytics DE</td>
+            <td>dbt-модели, дашборды, ответы на вопросы бизнеса</td>
+            <td><span class="pill risk">Рискованно в чистом виде</span><br>базовые dbt-модели и triage автоматизируются, «dbt-обезьяны» не выживают</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout rec">
+      <span class="tag">Рекомендация</span>
+      <p><strong>T-образная комбинация A + B.</strong> Глубокое ядро — моделирование данных, надёжность и экономика платформы; сверху — специализация «делаю данные и платформу agent-ready».</p>
+      <p>Это позиция «инженер, который делает данные достоверными для AI» — именно семантический слой стал критической инфраструктурой в 2026. Чистый C — тупик, но бизнес-семантика из C — ваш козырь.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <div class="sec-label"><span class="sec-num">03</span><h2>Матрица: глубоко vs поверхностно</h2></div>
+    <p class="sec-desc">Куда вкладывать время, а что отдать агенту.</p>
+
+    <div class="cards" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>🧠 Учить глубоко — концепции, которые не устаревают</h3>
+        <div class="table-scroll" style="margin-top:12px; box-shadow:none;">
+          <table class="deep-table">
+            <thead><tr><th>Тема</th><th>Почему глубоко</th></tr></thead>
+            <tbody>
+              <tr><td>Моделирование данных</td><td>Kimball, grain, SCD2, OBT-трейдоффы, metric/semantic layer. Концептуальное моделирование — один из самых высоко leverage навыков; AI не может согласовать стейкхолдеров и решить, что <em>должно</em> существовать.</td></tr>
+              <tr><td>Надёжность пайплайнов</td><td>Идемпотентность, write-audit-publish, backfill safety, late data, дедупликация, exactly-once семантики. Это best practices, которые «пережили AI», потому что про доверие, а не про код.</td></tr>
+              <tr><td>SQL и внутренности движков</td><td>Планы запросов, join-стратегии, skew, shuffle, Parquet, партиционирование, компрессия. Чтобы ревьюить AI-код и ловить дорогих «монстров» — навык debugging атрофируется от AI сильнее всего.</td></tr>
+              <tr><td>Lakehouse / Iceberg</td><td>Снапшоты, compaction, schema evolution, каталоги. Формат стал стандартом индустрии — это фундамент, а не мода.</td></tr>
+              <tr><td>Архитектурные трейдоффы</td><td>Batch vs streaming, build vs buy, managed vs self-hosted. Большинству команд real-time не нужен — microbatch раз в 5 минут достаточно; умение <em>не</em> переусложнять ценится.</td></tr>
+              <tr><td>Cost-aware engineering / FinOps</td><td>Осознанность к затратам — конкурентное преимущество; в агентную эпоху добавляется token-экономика.</td></tr>
+              <tr><td>Data quality, contracts, governance</td><td>Что проверять, ownership, PII, доступы. AI генерирует проверки, но решает, что важно, — человек.</td></tr>
+              <tr><td>AI-грамотность</td><td>Как работает RAG, embeddings, chunking, evals, MCP, режимы отказов агентов. Чтобы проектировать данные для AI-потребителей и ревьюить агентные системы.</td></tr>
+              <tr><td>Отладка кода, system design, стратегия тестирования</td><td>Edge cases, бизнес-корректность. AI пишет happy-path тесты; критичные сценарии — на вас.</td></tr>
+              <tr><td>Soft skills</td><td>Design docs / RFC, согласование семантики, доменное знание, формулирование intent. Работа сместилась к циклу «specify intent → review → correct → institutionalize».</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🤖 Поверхностно / делегировать AI</h3>
+        <p style="margin-bottom:10px;">Знать концепцию, синтаксис — агенту:</p>
+        <ul class="tight green">
+          <li><strong>API и синтаксис фреймворков</strong> — Airflow / Dagster / dbt / Spark API, конфиги коннекторов. AI надёжно генерирует DAG, модели, миграции.</li>
+          <li><strong>Бойлерплейт</strong> — ingestion-скрипты, SCD-шаблоны, regex, cron, bash-однострочники.</li>
+          <li><strong>Happy-path тесты, фикстуры, синтетические данные</strong> — генерация отлично автоматизируется.</li>
+          <li><strong>Документация-бойлерплейт</strong> — AI ведёт её непрерывно; вам остаётся narrative и «почему это существует».</li>
+          <li><strong>CI/CD yaml, Dockerfile, Terraform / K8s-манифесты</strong> — концепции глубоко, синтаксис поверхностно.</li>
+          <li><strong>Первичный триаж on-call</strong> — агенты хорошо классифицируют root cause; героизм больше не moat.</li>
+          <li><strong>Дашборды и базовый BI</strong>, ответы на типовые вопросы бизнеса — при правильных моделях и метриках AI закрывает 90–95% таких вопросов.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="tag">⚠ Важный нюанс: как делегировать</span>
+      <p>Рандомизированное исследование Anthropic (2026): разработчики, полностью делегировавшие код AI при изучении новой темы, набрали на <strong>17% хуже</strong> тест на понимание (50% vs 67%), причём сильнее всего просел <strong>debugging</strong>. Но те, кто просил объяснения и задавал концептуальные вопросы, сохраняли мастерство.</p>
+      <p><strong>Практическое правило: делегируйте рутину в зонах, где у вас уже есть навык; новые фундаментальные темы учите активно</strong> — AI как репетитор («объясни почему»), а не автопилот. Иначе вы не сможете ревьюить то, что делегируете.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <div class="sec-label"><span class="sec-num">04</span><h2>Дорожная карта: Middle → Senior</h2></div>
+    <p class="budget">Горизонт <b>12–24 месяца</b> · бюджет <b>5–7 ч/неделю</b> · принцип <b>70 / 20 / 10</b>: 70% — применение на работе, 20% — pet-проект, 10% — теория</p>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-head">
+          <span class="phase-badge">ФАЗА 0</span>
+          <span class="phase-title">Перестроить рабочий процесс</span>
+          <span class="phase-time">недели 1–2</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Освоить <strong>агентный кодинг</strong> (Claude Code / Cursor / Copilot Workspace): контекст-файлы репозитория, spec-driven workflow.</li>
+            <li>Научиться писать промпты по схеме <strong>Inputs → Technologies → Design Pattern → Constraints → Best Practices</strong>. Например: «SCD2 на Trino, идемпотентно, WAP, backfill-safe, late data» — чёткий intent даёт кратно лучший результат.</li>
+            <li>Ввести личную дисциплину ревью: <strong>никогда не мержить непроверенный AI-код</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <span class="phase-badge">ФАЗА 1</span>
+          <span class="phase-title">Углубить ядро</span>
+          <span class="phase-time">месяцы 1–3</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Моделирование: <strong>Kimball + metric-layer-first</strong>, SCD2, идемпотентный microbatch.</li>
+            <li>SQL / движки: планы запросов, Parquet, партиционирование, компрессия; Iceberg концептуально.</li>
+            <li><strong>На работе:</strong> взять ownership домена данных, написать первый design doc, перевести ключевой пайплайн на идемпотентность + WAP + backfill safety.</li>
+          </ul>
+          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Можете объяснить <em>почему</em> каждая строка в AI-сгенерированном пайплайне.</span></div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <span class="phase-badge">ФАЗА 2</span>
+          <span class="phase-title">Платформа, надёжность, деньги</span>
+          <span class="phase-time">месяцы 3–6</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Lakehouse на <strong>Iceberg</strong>, каталог / governance, data contracts, quality-observability.</li>
+            <li><strong>FinOps-победа:</strong> аудит затрат warehouse / Spark, измеримая экономия — это сильнейший аргумент на промо. Cost-aware инженерия выделяет на рынке.</li>
+            <li>Streaming — только по реальной необходимости; иначе microbatch.</li>
+          </ul>
+          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Сэкономленные $X/мес + SLA/SLO на данные + контракты с продюсерами.</span></div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <span class="phase-badge">ФАЗА 3</span>
+          <span class="phase-title">Специализация AI Data Engineer</span>
+          <span class="phase-time">месяцы 6–12</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Построить <strong>RAG-пайплайн</strong>: неструктурированные данные → chunking → embeddings → векторный/гибридный поиск → evals качества.</li>
+            <li>Поднять <strong>MCP-сервер поверх warehouse + semantic layer</strong>, чтобы агенты ходили в governed-данные; освоить контроль token-затрат и идентичности агентов — governance теперь покрывает и агентов.</li>
+            <li>Сделать платформу <strong>«agent-ready»</strong>: семантика, документация, метрики, доступы — контекст-слой стал фундаментом.</li>
+          </ul>
+          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Работающий внутренний агент, отвечающий на вопросы бизнеса по вашим данным, с evals и лимитами затрат.</span></div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <span class="phase-badge">ФАЗА 4</span>
+          <span class="phase-title">Senior-поведение и позиционирование</span>
+          <span class="phase-time">месяцы 12–24</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Вести <strong>кросс-командный проект end-to-end</strong>: RFC → согласование → внедрение → эксплуатация; менторить.</li>
+            <li>Принимать <strong>build-vs-buy решения</strong> и защищать их перед бизнесом — стратегия последнее, что автоматизируется.</li>
+            <li><strong>Портфолио:</strong> end-to-end проект «загрузка → моделирование → serving → дашборд/агент», оформленный через <em>результаты</em>, а не технологии.</li>
+          </ul>
+          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Промо в Senior или переход на роль AI Data Engineer / Platform Lead.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <div class="sec-label"><span class="sec-num">05</span><h2>Анти-паттерны</h2></div>
+    <p class="sec-desc">Чего избегать на этом пути.</p>
+    <ol class="anti">
+      <li><strong>Коллекционировать синтаксис инструментов</strong> — эта ценность коммодитизирована.</li>
+      <li><strong>Полностью делегировать обучение новому</strong> — потеряете способность к отладке и надзору.</li>
+      <li><strong>Строить real-time и сложные платформы без нужды</strong> — переусложнение частая ошибка.</li>
+      <li><strong>Стать «промпт-инженером» вместо инженера</strong> — узкий и волатильный рынок.</li>
+      <li><strong>Гнаться за каждым инструментом</strong> — концепции (моделирование, надёжность, семантика, стоимость) переживают любые тулчейны.</li>
+    </ol>
+  </section>
+
+  <div class="final">
+    <div class="label">Итог одной фразой</div>
+    <p>Будущее дата-инженера — <b>мыслить системами, говорить на языке бизнеса, проектировать доверие</b> и использовать AI как мультипликатор. Глубоко — смысл и надёжность данных; поверхностно — синтаксис и клей; вектор — платформа, готовая к агентам.</p>
+  </div>
+
+  <footer>Автономный файл · системные шрифты · работает полностью оффлайн</footer>
+
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var icon = document.getElementById('themeIcon');
+  var label = document.getElementById('themeLabel');
+
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    if (theme === 'dark') { icon.textContent = '☀️'; label.textContent = 'Светлая'; }
+    else { icon.textContent = '🌙'; label.textContent = 'Тёмная'; }
+    try { localStorage.setItem('de-roadmap-theme', theme); } catch (e) {}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('de-roadmap-theme'); } catch (e) {}
+  if (saved === 'light' || saved === 'dark') apply(saved);
+  else apply('dark');
+
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+})();
+</script>
+
+</body>
+</html>
