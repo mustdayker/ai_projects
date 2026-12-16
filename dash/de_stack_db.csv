@@ -36,7 +36,7 @@
 Собираюсь учить;Federated SQL;Хранилища и форматы;Trino;P1;Distributed SQL, connectors, catalogs, pushdown, joins, память, отказоустойчивость и запросы к lakehouse;—
 Пока не актуально;Облака РФ/СНГ;Облака и вендоры;Yandex Cloud: data-стек;P3;Object Storage, Data Proc, Managed Kafka/ClickHouse/PostgreSQL, Data Transfer, Data Streams, Lockbox и мониторинг;Это пока точно не нужно
 Уже знаю;Оркестрация;Потоки и оркестрация;Apache Airflow;P1;Идемпотентные DAG, scheduling, backfill, retries, pools, sensors, executors, масштабирование и эксплуатация;—
-Уже знаю;Streaming;Потоки и оркестрация;Apache Kafka;P1;Партиции, репликация, consumer groups, lag, retention, delivery semantics, безопасность и capacity planning;—
+Собираюсь учить;Streaming;Потоки и оркестрация;Apache Kafka;P1;Партиции, репликация, consumer groups, lag, retention, delivery semantics, безопасность и capacity planning;—
 Уже знаю;Batch и Big Data;Потоки и оркестрация;Apache Spark / PySpark;P1;Планы выполнения, Catalyst, shuffle, partitioning, skew, caching, memory, AQE, оптимизация и отладка;—
 Уже знаю;Инфраструктура;Платформа и инфра;Docker и Docker Compose;P1;Образы, слои, сети, volumes, secrets, healthcheck, воспроизводимые локальные стенды;—
 Уже знаю;Инженерные практики;Ядро и код;Git;P1;"Ветвление, rebase, code review, теги и релизы; уверенная работа с GitLab или аналогом";—
@@ -52,7 +52,7 @@
 Собираюсь учить;Ingestion;Потоки и оркестрация;Airbyte;P2;Стандартные коннекторы, incremental sync, schema changes, limits и кастомные источники;—
 Собираюсь учить;Форматы данных;Хранилища и форматы;Apache Arrow;P2;Колоночное представление в памяти, zero-copy и обмен данными между движками;—
 Собираюсь учить;Ingestion;Потоки и оркестрация;Apache NiFi;P2;FlowFile, processors, backpressure, provenance и типовые интеграции в корпоративных платформах;—
-Собираюсь учить;Платформы РФ/СНГ;Облака и вендоры;Arenadata EDP;P2;ADB/Greengage, ADQM/ClickHouse, ADS/Kafka/NiFi, Hyperwave/Spark/Trino и Catalog: роль компонентов и интеграции;—
+Пока не актуально;Платформы РФ/СНГ;Облака и вендоры;Arenadata EDP;P3;ADB/Greengage, ADQM/ClickHouse, ADS/Kafka/NiFi, Hyperwave/Spark/Trino и Catalog: роль компонентов и интеграции;Это пока тоже откладываем в долгий ящик
 Собираюсь учить;Моделирование данных;Архитектура и надёжность;Data Vault 2.0;P2;Hub, Link, Satellite, PIT/Bridge и критерии, когда подход оправдан;—
 Собираюсь учить;AI-ready данные;AI и ML;Docling / Tesseract / PaddleOCR;P2;"Извлечение текста и структуры из PDF, таблиц и сканов; оценка качества перед индексацией";—
 Собираюсь учить;MLOps;AI и ML;DVC;P2;Версионирование данных и моделей, воспроизводимость экспериментов и интеграция с Git/S3;—
@@ -88,7 +88,7 @@
 Уже знаю;Автоматизация;Ядро и код;VBA;P3;"Только поддержка существующих решений; не развивать как отдельное направление";—
 Пока не актуально;Legacy Big Data;Legacy и прочее;Apache Ambari;P3;"Администрирование старых Hadoop-кластеров; не является приоритетом Data Platform развития";—
 Пока не актуально;Real-time OLAP;Хранилища и форматы;Apache Druid / Apache Pinot;P3;"Специализированная real-time аналитика; сначала ClickHouse, затем эти системы по требованиям";—
-Пока не актуально;Legacy Big Data;Legacy и прочее;Apache Hive;P3;"Legacy SQL и Hive Metastore; осваивать по мере миграции или поддержки существующего стека";—
+Уже знаю;Legacy Big Data;Legacy и прочее;Apache Hive;P3;"Legacy SQL и Hive Metastore; осваивать по мере миграции или поддержки существующего стека";—
 Пока не актуально;Lakehouse;Хранилища и форматы;Apache Hudi;P3;"Альтернативный table format; вернуться при проектных требованиях или существующем контуре";—
 Пока не актуально;Legacy Big Data;Legacy и прочее;Apache Oozie;P3;"Legacy orchestration; важен главным образом при сопровождении старых Hadoop-процессов";—
 Пока не актуально;Streaming;Потоки и оркестрация;Apache Pulsar / Redpanda;P3;"Альтернативные event-платформы; осваивать только при выборе или поддержке соответствующей платформы";—
