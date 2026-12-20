@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080f">
+<meta name="description" content="Этап 0 — Фундамент LLM и API. Конспект-шпаргалка курса «AI и агенты»: токены, контекст, генерация, OpenAI-совместимый API, реальные замеры.">
+<title>Этап 0 · Фундамент LLM и API — конспект-шпаргалка</title>
+<script>
+(function(){
+  var t='dark';
+  try{ if(localStorage.getItem('s0-theme')==='light') t='light'; }catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+  document.documentElement.classList.add('js');
+})();
+</script>
+<style>
+/* ============================================================
+   ПАЛИТРА · «латентное пространство»: чернильный индиго-фон,
+   электрический циан (токены), фиолет (доминанта), лайм (замеры),
+   янтарь (грабли), маджента (температура), синий (API), красный (опасность)
+   ============================================================ */
+:root, html[data-theme="dark"]{
+  --bg0:#06080f; --bg1:#0b0f1e; --bg2:#111731; --bg3:#1a2142;
+  --line:#26304f; --line-soft:#1b2340;
+  --tx:#e9edfb; --tx2:#a9b3d8; --tx3:#727ea8;
+  --vio:#8f7ff7; --cyn:#3fd4f2; --lim:#a4e05b; --amb:#f6b83c;
+  --mag:#f26bb5; --red:#f47c7c; --blu:#6aa6f8;
+  --acc-ink:#0a0e1c;
+  --code-bg:#0a0e1c; --code-line:#222b4c; --code-tx:#dfe6f7;
+  --topbar:rgba(6,8,15,.78);
+  --shadow:0 14px 40px rgba(2,4,12,.55);
+  --glow-v:rgba(143,127,247,.16); --glow-c:rgba(63,212,242,.12); --glow-m:rgba(242,107,181,.12);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg0:#edeff7; --bg1:#f6f7fc; --bg2:#ffffff; --bg3:#e7eaf6;
+  --line:#ccd2e6; --line-soft:#dde1ef;
+  --tx:#161c33; --tx2:#49537a; --tx3:#7c86ab;
+  --vio:#6350d3; --cyn:#0d87a8; --lim:#537d14; --amb:#a86507;
+  --mag:#bd2e81; --red:#c93a3a; --blu:#2c62cc;
+  --acc-ink:#ffffff;
+  --code-bg:#0d1226; --code-line:#26304f; --code-tx:#dfe6f7;
+  --topbar:rgba(243,245,251,.82);
+  --shadow:0 12px 32px rgba(60,70,120,.16);
+  --glow-v:rgba(99,80,211,.12); --glow-c:rgba(13,135,168,.10); --glow-m:rgba(189,46,129,.08);
+  color-scheme:light;
+}
+
+/* ---------- база ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0; background:var(--bg0); color:var(--tx);
+  font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  transition:background .35s ease,color .35s ease;
+  overflow-x:hidden;
+}
+::selection{background:var(--vio);color:var(--acc-ink)}
+a{color:var(--cyn)}
+h1,h2,h3,h4{line-height:1.22;letter-spacing:-.015em;margin:0}
+p{margin:.55em 0}
+b,strong{font-weight:700}
+code,kbd,.mono{font-family:ui-monospace,"SF Mono","Cascadia Code","Segoe UI Mono",Consolas,"Liberation Mono",Menlo,monospace}
+:focus-visible{outline:2px solid var(--cyn);outline-offset:3px;border-radius:6px}
+button{font:inherit;color:inherit}
+
+/* скроллбар в палитре страницы */
+html{scrollbar-width:thin;scrollbar-color:var(--vio) var(--bg1)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--vio),var(--cyn));border-radius:8px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--mag),var(--vio))}
+::-webkit-scrollbar-corner{background:var(--bg1)}
+
+/* зерно поверх всего */
+body::after{
+  content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] body::after{opacity:.035;mix-blend-mode:multiply}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+
+/* ---------- топбар ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:58px;
+  background:var(--topbar);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid var(--line-soft);
+}
+.topbar-in{max-width:960px;margin:0 auto;height:100%;padding:0 22px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand svg{flex:none}
+.brand .stage{font:600 11px/1 ui-monospace,Consolas,monospace;color:var(--vio);border:1px solid color-mix(in srgb,var(--vio) 45%,transparent);padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--vio) 12%,transparent)}
+.spy{margin-left:auto;font:500 12px/1 ui-monospace,Consolas,monospace;color:var(--tx3);letter-spacing:.04em;white-space:nowrap}
+.theme-btn{
+  flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg2);cursor:pointer;display:grid;place-items:center;color:var(--tx2);
+  transition:transform .18s ease,border-color .18s,background .18s,color .18s;
+}
+.theme-btn:hover{color:var(--amb);border-color:var(--amb);transform:rotate(12deg)}
+html[data-theme="dark"] .i-moon{display:none}
+html[data-theme="light"] .i-sun{display:none}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--vio),var(--cyn),var(--mag));box-shadow:0 0 10px var(--glow-v)}
+
+/* ---------- герой ---------- */
+.hero{position:relative;padding:132px 0 44px;overflow:hidden}
+.hero .aurora{position:absolute;inset:-20% -10% auto;height:120%;pointer-events:none;filter:blur(70px);opacity:.9}
+.hero .aurora i{position:absolute;border-radius:50%}
+.hero .aurora i:nth-child(1){width:520px;height:520px;left:-8%;top:-12%;background:radial-gradient(circle,var(--glow-v),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.hero .aurora i:nth-child(2){width:460px;height:460px;right:-6%;top:4%;background:radial-gradient(circle,var(--glow-c),transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.hero .aurora i:nth-child(3){width:380px;height:380px;left:34%;top:36%;background:radial-gradient(circle,var(--glow-m),transparent 65%);animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(70px,50px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-60px,70px) scale(.92)}}
+.hero .wrap{position:relative}
+.kicker{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--tx3);display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--vio),var(--cyn))}
+.hero h1{font-size:clamp(2.35rem,6.2vw,3.9rem);font-weight:800;letter-spacing:-.03em;margin:18px 0 14px}
+.grad{background:linear-gradient(92deg,var(--vio) 5%,var(--cyn) 48%,var(--mag) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{max-width:64ch;color:var(--tx2);font-size:17px}
+.meta-row{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 6px}
+.mchip{display:inline-flex;align-items:center;gap:7px;font:500 12.5px/1 ui-monospace,Consolas,monospace;color:var(--tx2);border:1px solid var(--line);background:var(--bg2);padding:7px 12px;border-radius:999px}
+.mchip .dot{width:7px;height:7px;border-radius:50%;background:var(--lim);box-shadow:0 0 8px var(--lim)}
+.navchips{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 8px}
+.nchip{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx);
+  border:1px solid var(--line);background:var(--bg2);padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:600;
+  transition:transform .16s ease,border-color .16s,box-shadow .16s;
+}
+.nchip i{font:700 11px/1 ui-monospace,Consolas,monospace;font-style:normal;color:var(--c)}
+.nchip:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 22%,transparent)}
+.teasers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.teaser{position:relative;text-decoration:none;color:var(--tx);border:1px solid var(--line-soft);background:linear-gradient(160deg,var(--bg2),var(--bg1));border-radius:16px;padding:18px 18px 15px;overflow:hidden;transition:transform .18s ease,border-color .18s}
+.teaser::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--c)}
+.teaser:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.teaser b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--c);font-family:ui-monospace,Consolas,monospace}
+.teaser span{display:block;font-size:13px;color:var(--tx2);margin-top:4px;line-height:1.45}
+.teaser em{display:block;font:600 10.5px/1 ui-monospace,Consolas,monospace;font-style:normal;color:var(--tx3);margin-top:9px;letter-spacing:.08em;text-transform:uppercase}
+
+/* бегущая лента токенов */
+.tokstream{margin-top:38px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:13px 0;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tokstream .belt{display:flex;gap:10px;width:max-content;animation:belt 46s linear infinite}
+.tokstream:hover .belt{animation-play-state:paused}
+@keyframes belt{to{transform:translateX(-50%)}}
+.tk{font:500 12.5px/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:8px;border:1px solid var(--line-soft);background:var(--bg1);color:var(--tx2);white-space:nowrap}
+.tk.c1{color:var(--cyn);border-color:color-mix(in srgb,var(--cyn) 35%,transparent)}
+.tk.c2{color:var(--vio);border-color:color-mix(in srgb,var(--vio) 35%,transparent)}
+.tk.c3{color:var(--mag);border-color:color-mix(in srgb,var(--mag) 35%,transparent)}
+.tk.c4{color:var(--lim);border-color:color-mix(in srgb,var(--lim) 35%,transparent)}
+.tk.c5{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 35%,transparent)}
+
+/* ---------- секции ---------- */
+section{padding:74px 0 26px;scroll-margin-top:76px;position:relative}
+.sec-head{position:relative;margin-bottom:26px}
+.sec-head .idx{position:absolute;right:-6px;top:-34px;font:800 110px/1 ui-monospace,Consolas,monospace;color:color-mix(in srgb,var(--sec) 13%,transparent);letter-spacing:-.05em;pointer-events:none;user-select:none}
+.sec-kick{font:700 11.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--sec);display:flex;align-items:center;gap:9px}
+.sec-kick::before{content:"";width:9px;height:9px;background:var(--sec);border-radius:2px;box-shadow:0 0 10px color-mix(in srgb,var(--sec) 60%,transparent)}
+.sec-head h2{font-size:clamp(1.6rem,3.6vw,2.25rem);font-weight:800;margin:12px 0 8px;letter-spacing:-.02em}
+.sec-head .sub{color:var(--tx2);max-width:70ch;margin:0}
+.divider{height:1px;margin-top:56px;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 82%,transparent)}
+h3.blk{font-size:17.5px;font-weight:750;margin:36px 0 12px;display:flex;align-items:baseline;gap:10px;letter-spacing:-.01em}
+h3.blk .n{font:700 12px/1 ui-monospace,Consolas,monospace;color:var(--sec);background:color-mix(in srgb,var(--sec) 13%,transparent);border:1px solid color-mix(in srgb,var(--sec) 32%,transparent);padding:4px 7px;border-radius:7px}
+.prose{color:var(--tx2);max-width:74ch}
+.prose b,.prose strong{color:var(--tx)}
+.prose code, li code, td code, .inl{font-size:.86em;background:var(--bg3);border:1px solid var(--line-soft);padding:2px 6px;border-radius:6px;color:var(--cyn);white-space:nowrap}
+html[data-theme="light"] .prose code, html[data-theme="light"] li code, html[data-theme="light"] td code, html[data-theme="light"] .inl{color:#0b6e8a}
+
+/* карточки и сетки */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line-soft);border-radius:15px;padding:17px 18px;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--line)}
+.card h4{font-size:14.5px;font-weight:750;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card p{font-size:13.5px;color:var(--tx2);margin:4px 0;line-height:1.58}
+.card .big{font:800 26px/1.1 ui-monospace,Consolas,monospace;color:var(--c,var(--tx));letter-spacing:-.02em}
+.card .tag{font:600 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c,var(--tx3))}
+
+/* коллауты */
+.call{display:flex;gap:12px;border-radius:13px;padding:14px 16px;margin:16px 0;border:1px solid;font-size:14px;line-height:1.6}
+.call svg{flex:none;margin-top:2px}
+.call .ct{min-width:0}
+.call b.tt{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;font-family:ui-monospace,Consolas,monospace}
+.call p{margin:3px 0}
+.call.warn{background:color-mix(in srgb,var(--amb) 9%,var(--bg1));border-color:color-mix(in srgb,var(--amb) 38%,transparent);color:var(--tx2)}
+.call.warn svg,.call.warn b.tt{color:var(--amb)}
+.call.win{background:color-mix(in srgb,var(--lim) 8%,var(--bg1));border-color:color-mix(in srgb,var(--lim) 38%,transparent);color:var(--tx2)}
+.call.win svg,.call.win b.tt{color:var(--lim)}
+.call.info{background:color-mix(in srgb,var(--blu) 9%,var(--bg1));border-color:color-mix(in srgb,var(--blu) 38%,transparent);color:var(--tx2)}
+.call.info svg,.call.info b.tt{color:var(--blu)}
+.call.danger{background:color-mix(in srgb,var(--red) 9%,var(--bg1));border-color:color-mix(in srgb,var(--red) 40%,transparent);color:var(--tx2)}
+.call.danger svg,.call.danger b.tt{color:var(--red)}
+.call b,.call strong{color:var(--tx)}
+.verified{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 ui-monospace,Consolas,monospace;color:var(--lim);letter-spacing:.06em}
+.verified::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lim);box-shadow:0 0 8px var(--lim)}
+
+/* таблицы */
+.tblwrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;background:var(--bg2);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th{font:700 11px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg1)}
+td{padding:11px 16px;border-bottom:1px solid var(--line-soft);color:var(--tx2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--bg3) 55%,transparent)}
+td:first-child{color:var(--tx);font-weight:600}
+td.num,th.num{font-family:ui-monospace,Consolas,monospace;text-align:right;white-space:nowrap}
+.pill{display:inline-block;font:700 10.5px/1 ui-monospace,Consolas,monospace;padding:3px 8px;border-radius:999px;letter-spacing:.05em}
+.pill.lim{color:var(--lim);background:color-mix(in srgb,var(--lim) 14%,transparent);border:1px solid color-mix(in srgb,var(--lim) 40%,transparent)}
+.pill.amb{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent);border:1px solid color-mix(in srgb,var(--amb) 40%,transparent)}
+.pill.mag{color:var(--mag);background:color-mix(in srgb,var(--mag) 14%,transparent);border:1px solid color-mix(in srgb,var(--mag) 40%,transparent)}
+.pill.cyn{color:var(--cyn);background:color-mix(in srgb,var(--cyn) 14%,transparent);border:1px solid color-mix(in srgb,var(--cyn) 40%,transparent)}
+
+/* код — всегда тёмный терминал */
+.code{background:var(--code-bg);border:1px solid var(--code-line);border-radius:14px;margin:16px 0;overflow:hidden;box-shadow:var(--shadow)}
+.codehead{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--code-line);background:rgba(255,255,255,.025)}
+.codehead .dots{display:flex;gap:5px}
+.codehead .dots i{width:9px;height:9px;border-radius:50%;background:#2c3760}
+.codehead .dots i:nth-child(1){background:#f26bb5}.codehead .dots i:nth-child(2){background:#f6b83c}.codehead .dots i:nth-child(3){background:#a4e05b}
+.codehead .lang{font:600 11px/1 ui-monospace,Consolas,monospace;color:#727ea8;letter-spacing:.12em;text-transform:uppercase}
+.copy{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 ui-monospace,Consolas,monospace;color:#a9b3d8;background:#161d3a;border:1px solid #26304f;padding:6px 10px;border-radius:8px;cursor:pointer;transition:color .15s,border-color .15s}
+.copy:hover{color:#3fd4f2;border-color:#3fd4f2}
+.copy.ok{color:#a4e05b;border-color:#a4e05b}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font:13px/1.72 ui-monospace,"SF Mono","Cascadia Code",Consolas,Menlo,monospace;color:var(--code-tx)}
+.code pre::-webkit-scrollbar{height:9px}
+.code pre::-webkit-scrollbar-track{background:#0a0e1c}
+.code pre::-webkit-scrollbar-thumb{background:#26304f;border-color:#0a0e1c}
+.kw{color:#b3a1ff}.str{color:#b5e07a}.num{color:#6fd9f2}.com{color:#67739c;font-style:italic}.fn{color:#7fb5ff}.sp{color:#f27fb8}.op{color:#8f9cc4}
+
+/* бар-чарты на CSS */
+.bars{display:grid;gap:10px;margin:14px 0}
+.brow{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:12px}
+.brow .bl{font-size:13px;color:var(--tx2);font-weight:600;line-height:1.3}
+.brow .bl small{display:block;font:500 10.5px/1.4 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.btrack{height:24px;background:var(--bg3);border-radius:7px;overflow:hidden;position:relative}
+.bfill{height:100%;border-radius:7px;background:var(--c);width:0;transition:width .6s cubic-bezier(.22,1,.36,1);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.bfill.hatch{background:repeating-linear-gradient(45deg,var(--c),var(--c) 6px,color-mix(in srgb,var(--c) 55%,var(--bg0)) 6px,color-mix(in srgb,var(--c) 55%,var(--bg0)) 12px)}
+.brow .bv{font:700 13px/1.3 ui-monospace,Consolas,monospace;color:var(--tx);text-align:right;white-space:nowrap}
+.brow .bv small{display:block;font-weight:500;font-size:10.5px;color:var(--tx3)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:500 12px/1 ui-monospace,Consolas,monospace;color:var(--tx2);margin:6px 0 2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+
+/* токеновые чипы-примеры */
+.tokdemo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.tokdemo .t{font:600 14px/1 ui-monospace,Consolas,monospace;padding:8px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.tokdemo .arr{color:var(--tx3);font-size:18px;margin:0 4px}
+.tokdemo .lbl{font:500 11px/1.4 ui-monospace,Consolas,monospace;color:var(--tx3);width:100%;margin-top:2px}
+
+/* контекст-калькулятор */
+.calc{background:var(--bg2);border:1px solid var(--line-soft);border-radius:17px;padding:20px;margin:16px 0}
+.calc-controls{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:end}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin-bottom:10px}
+.field label output{color:var(--tx);font-size:13px;font-weight:700}
+select{
+  width:100%;appearance:none;-webkit-appearance:none;background:var(--bg3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238f7ff7' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 34px 10px 12px;font:600 14px ui-monospace,Consolas,monospace;cursor:pointer;
+}
+select:hover{border-color:var(--vio)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;--range-bg:var(--bg3);--rc:var(--vio)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--range-bg)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--rc);border:3px solid var(--bg0);box-shadow:0 0 0 1px var(--line),0 0 12px color-mix(in srgb,var(--rc) 55%,transparent)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--range-bg)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--rc);border:3px solid var(--bg0);box-shadow:0 0 0 1px var(--line)}
+.ctxbar{display:flex;height:38px;border-radius:10px;overflow:hidden;margin:20px 0 8px;border:1px solid var(--line-soft)}
+.ctxbar .use{background:linear-gradient(90deg,var(--vio),var(--cyn));display:flex;align-items:center;padding:0 12px;font:700 12px ui-monospace,Consolas,monospace;color:#06080f;white-space:nowrap;overflow:hidden;transition:width .4s cubic-bezier(.22,1,.36,1);min-width:0}
+.ctxbar .res{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--amb) 70%,var(--bg0)),color-mix(in srgb,var(--amb) 70%,var(--bg0)) 7px,color-mix(in srgb,var(--amb) 35%,var(--bg0)) 7px,color-mix(in srgb,var(--amb) 35%,var(--bg0)) 14px);display:flex;align-items:center;justify-content:center;font:700 11.5px ui-monospace,Consolas,monospace;color:#06080f;white-space:nowrap;overflow:hidden;transition:width .4s cubic-bezier(.22,1,.36,1);min-width:0}
+.calc-out{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.calc-out .o{background:var(--bg1);border:1px solid var(--line-soft);border-radius:12px;padding:13px 16px}
+.calc-out .o b{display:block;font:800 30px/1.1 ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+.calc-out .o span{font:500 11.5px/1.5 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.calc-note{font:500 12px/1.6 ui-monospace,Consolas,monospace;color:var(--tx3);margin-top:12px}
+
+/* роли / chat-пузыри */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.role{border-radius:13px;padding:15px 16px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 8%,var(--bg2))}
+.role .rn{font:800 13px/1 ui-monospace,Consolas,monospace;color:var(--c);letter-spacing:.06em}
+.role p{font-size:13px;color:var(--tx2);margin:7px 0 0}
+.chatduo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.chat{background:var(--bg2);border:1px solid var(--line-soft);border-radius:15px;padding:15px}
+.chat .ch{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bub{max-width:92%;font-size:13.5px;line-height:1.5;padding:9px 13px;border-radius:13px;margin:7px 0;color:var(--tx)}
+.bub.u{margin-left:auto;background:color-mix(in srgb,var(--cyn) 14%,var(--bg1));border:1px solid color-mix(in srgb,var(--cyn) 32%,transparent);border-bottom-right-radius:4px}
+.bub.a{background:var(--bg3);border:1px solid var(--line-soft);border-bottom-left-radius:4px}
+.bub.a.idk{border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 9%,var(--bg1))}
+.chat .cap{font:500 11.5px/1.55 ui-monospace,Consolas,monospace;color:var(--tx3);margin-top:10px}
+
+/* иерархия */
+.hier{display:flex;align-items:stretch;gap:12px;margin:14px 0}
+.plate{flex:1;border-radius:13px;padding:15px 17px;border:1px solid color-mix(in srgb,var(--c) 42%,transparent);background:color-mix(in srgb,var(--c) 9%,var(--bg2))}
+.plate .pn{font:800 13px/1 ui-monospace,Consolas,monospace;color:var(--c)}
+.plate p{font-size:13px;color:var(--tx2);margin:6px 0 0}
+.hier .gt{align-self:center;font:800 30px/1 ui-monospace,Consolas,monospace;color:var(--tx3)}
+
+/* списки ✓/✗ */
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.dd{border-radius:13px;padding:15px 17px;border:1px solid var(--line-soft);background:var(--bg2)}
+.dd h4{font:800 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.dd.good h4{color:var(--lim)} .dd.bad h4{color:var(--red)}
+.dd ul{margin:0;padding:0;list-style:none}
+.dd li{font-size:13.5px;color:var(--tx2);padding:5px 0 5px 24px;position:relative;line-height:1.5}
+.dd.good li::before{content:"✓";position:absolute;left:2px;color:var(--lim);font-weight:800}
+.dd.bad li::before{content:"✗";position:absolute;left:2px;color:var(--red);font-weight:800}
+.dd li b{color:var(--tx)}
+
+/* few-shot до/после */
+.beforeafter{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--bg2);border:1px solid color-mix(in srgb,var(--lim) 35%,transparent);border-radius:15px;padding:18px 20px;margin:16px 0}
+.ba-num{text-align:center}
+.ba-num b{display:block;font:800 34px/1 ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+.ba-num span{font:500 11px/1.5 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.ba-arrow{font-size:26px;color:var(--lim)}
+.ba-badge{margin-left:auto;font:800 15px/1 ui-monospace,Consolas,monospace;color:var(--lim);border:1px solid color-mix(in srgb,var(--lim) 45%,transparent);background:color-mix(in srgb,var(--lim) 12%,transparent);padding:10px 14px;border-radius:11px}
+.beforeafter .desc{flex-basis:100%;font-size:13px;color:var(--tx2);margin:2px 0 0}
+
+/* кэш-демо */
+.cache{display:flex;gap:10px;align-items:stretch;margin:14px 0}
+.cblock{flex:1;border-radius:13px;padding:14px 16px;border:1px solid;position:relative;transition:order .3s}
+.cstatic{border-color:color-mix(in srgb,var(--lim) 45%,transparent);background:color-mix(in srgb,var(--lim) 8%,var(--bg2));order:1}
+.cdyn{border-color:color-mix(in srgb,var(--mag) 45%,transparent);background:color-mix(in srgb,var(--mag) 8%,var(--bg2));order:3}
+.carrow{order:2;align-self:center;color:var(--tx3);font-size:22px;font-weight:800}
+.cache.miss .cstatic{order:3}.cache.miss .cdyn{order:1}
+.ctag{display:block;font:800 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;margin-bottom:7px}
+.cstatic .ctag{color:var(--lim)}.cdyn .ctag{color:var(--mag)}
+.cblock p{font-size:13px;color:var(--tx2);margin:0}
+.cbadge{display:inline-block;margin-top:9px;font:700 11px/1 ui-monospace,Consolas,monospace;padding:4px 9px;border-radius:999px;color:var(--lim);border:1px solid color-mix(in srgb,var(--lim) 45%,transparent)}
+.cache.miss .cbadge{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.cacheline{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0}
+.cachestatus{font:700 12.5px/1.5 ui-monospace,Consolas,monospace}
+.cachestatus.ok{color:var(--lim)} .cachestatus.bad{color:var(--red)}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--bg3);color:var(--tx);transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:var(--c,var(--vio))}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:var(--c,var(--vio));border-color:transparent;color:var(--acc-ink);box-shadow:0 6px 20px color-mix(in srgb,var(--c,var(--vio)) 35%,transparent)}
+.btn.primary:hover{box-shadow:0 8px 26px color-mix(in srgb,var(--c,var(--vio)) 50%,transparent)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.chipbtn{border:1px solid var(--line);background:var(--bg1);color:var(--tx2);font:700 12px/1 ui-monospace,Consolas,monospace;padding:7px 11px;border-radius:999px;cursor:pointer;transition:all .15s}
+.chipbtn:hover{border-color:var(--mag);color:var(--mag)}
+.chipbtn.on{background:var(--mag);border-color:var(--mag);color:var(--acc-ink)}
+
+/* лаборатория сэмплирования */
+.lab{background:linear-gradient(165deg,var(--bg2),var(--bg1));border:1px solid color-mix(in srgb,var(--mag) 30%,var(--line-soft));border-radius:19px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.lab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lab-head h4{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+.lab-head h4 .fl{color:var(--mag)}
+.lab-head .hint{font:500 11.5px/1.5 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.lab-head .btn{margin-left:auto}
+.lab-controls{display:grid;grid-template-columns:1.5fr .7fr 1.2fr;gap:20px;padding:16px;background:var(--bg1);border:1px solid var(--line-soft);border-radius:14px;margin-bottom:18px}
+.presets{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;gap:8px}
+.stp{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--bg3);color:var(--tx);font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .14s;line-height:1}
+.stp:hover:not(:disabled){border-color:var(--cyn);color:var(--cyn)}
+.stp:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{font:800 17px/1 ui-monospace,Consolas,monospace;min-width:56px;text-align:center;color:var(--cyn)}
+.lab-info{font:600 12px/1.6 ui-monospace,Consolas,monospace;color:var(--tx3);margin:2px 0 12px}
+.lab-info b{color:var(--mag)}
+.lrow{display:grid;grid-template-columns:118px 1fr 104px 46px;gap:12px;align-items:center;padding:7px 0}
+.lname{font-weight:750;font-size:15px}
+.lname small{display:block;font:500 10.5px/1.5 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.ltrack{height:28px;background:var(--bg3);border-radius:8px;position:relative;overflow:hidden}
+.lghost{position:absolute;inset:0 auto 0 0;width:0;border-radius:8px;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--tx3) 40%,transparent),color-mix(in srgb,var(--tx3) 40%,transparent) 5px,transparent 5px,transparent 10px);transition:width .45s cubic-bezier(.22,1,.36,1)}
+.lfill{position:absolute;inset:0 auto 0 0;width:0;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,var(--bg0)),var(--c));box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transition:width .45s cubic-bezier(.22,1,.36,1)}
+.lval{text-align:right}
+.lval b{display:block;font:800 14.5px/1.25 ui-monospace,Consolas,monospace;color:var(--tx)}
+.lval small{font:500 10.5px/1.4 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.lcount{font:700 12px/1 ui-monospace,Consolas,monospace;color:var(--c);text-align:right;opacity:.9}
+.lrow.cut .lname{color:var(--tx3)}
+.lrow.cut .lval b{color:var(--tx3)}
+.lrow.cut .ltrack::after{content:"✂ отсечён";position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 10px/1 ui-monospace,Consolas,monospace;color:var(--tx3);letter-spacing:.06em}
+.lab-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.samplestrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px;min-height:30px}
+.samplestrip:empty::before{content:"полоса сэмплов пуста — нажми «Сэмпл»";font:500 11.5px/30px ui-monospace,Consolas,monospace;color:var(--tx3)}
+.schip{font:700 12px/1 ui-monospace,Consolas,monospace;padding:5px 9px;border-radius:999px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);animation:pop .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* пайплайн */
+.pipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pipe .pnode{font:700 13px/1.4 ui-monospace,Consolas,monospace;padding:11px 15px;border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 42%,transparent);background:color-mix(in srgb,var(--c) 9%,var(--bg2));color:var(--c)}
+.pipe .parr{color:var(--tx3);font-size:19px;font-weight:800}
+
+/* термометр */
+.thermo{margin:18px 0 8px}
+.thermobar{height:16px;border-radius:99px;background:linear-gradient(90deg,var(--cyn),var(--blu) 26%,var(--vio) 46%,var(--mag) 72%,var(--amb) 90%,var(--red));box-shadow:0 0 22px var(--glow-m);border:1px solid var(--line-soft)}
+.thermoticks{display:flex;justify-content:space-between;font:600 11px/1 ui-monospace,Consolas,monospace;color:var(--tx3);margin-top:7px;padding:0 2px}
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:14px}
+.zone{border-radius:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--line-soft);border-top:3px solid var(--c)}
+.zone b{display:block;font:800 15px/1 ui-monospace,Consolas,monospace;color:var(--c)}
+.zone span{display:block;font-size:12.5px;color:var(--tx2);margin-top:6px;line-height:1.45}
+
+/* стриминг-демо */
+.streamlab{background:var(--bg2);border:1px solid color-mix(in srgb,var(--blu) 30%,var(--line-soft));border-radius:19px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.streamlab .lab-head h4 .fl{color:var(--blu)}
+.stream-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.spd-group{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.spd{border:none;background:var(--bg1);color:var(--tx2);font:700 12px/1 ui-monospace,Consolas,monospace;padding:9px 13px;cursor:pointer;transition:all .15s}
+.spd.on{background:var(--blu);color:var(--acc-ink)}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lane{background:var(--bg1);border:1px solid var(--line-soft);border-radius:14px;padding:15px;display:flex;flex-direction:column;min-height:196px}
+.lane-h{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.ldot{width:9px;height:9px;border-radius:50%;background:var(--amb);flex:none}
+.lane.wait .ldot{background:var(--amb);animation:pulse 1.1s ease-in-out infinite}
+.lane.go .ldot{background:var(--cyn);animation:pulse .7s ease-in-out infinite}
+.lane.done .ldot{background:var(--lim);box-shadow:0 0 8px var(--lim)}
+@keyframes pulse{50%{opacity:.35}}
+.lane-h .ln{font:800 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.lane-h .clock{margin-left:auto;font:700 12.5px/1 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.lane-body{flex:1;font-size:13.5px;line-height:1.6;color:var(--tx);min-height:76px}
+.skel{display:grid;gap:8px;padding-top:4px}
+.skel i{height:11px;border-radius:6px;background:linear-gradient(90deg,var(--bg3) 25%,color-mix(in srgb,var(--tx3) 26%,var(--bg3)) 50%,var(--bg3) 75%);background-size:220% 100%;animation:shimmer 1.4s linear infinite}
+.skel i:nth-child(2){width:86%}.skel i:nth-child(3){width:62%}
+@keyframes shimmer{to{background-position:-220% 0}}
+.caret{display:inline-block;width:8px;height:15px;background:var(--cyn);vertical-align:-2px;margin-left:2px;animation:blink .8s steps(1) infinite;border-radius:2px}
+@keyframes blink{50%{opacity:0}}
+.lane-badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;min-height:24px}
+.lbadge{font:700 10.5px/1 ui-monospace,Consolas,monospace;padding:5px 9px;border-radius:999px;opacity:0;transform:translateY(4px);transition:all .3s}
+.lbadge.show{opacity:1;transform:none}
+.lbadge.ttft{color:var(--mag);border:1px solid color-mix(in srgb,var(--mag) 45%,transparent);background:color-mix(in srgb,var(--mag) 10%,transparent)}
+.lbadge.total{color:var(--lim);border:1px solid color-mix(in srgb,var(--lim) 45%,transparent);background:color-mix(in srgb,var(--lim) 10%,transparent)}
+.lane-track{height:6px;border-radius:99px;background:var(--bg3);margin-top:12px;overflow:hidden}
+.lane-fill{height:100%;width:0;border-radius:99px}
+#nsFill{background:var(--blu)} #stFill{background:linear-gradient(90deg,var(--cyn),var(--lim))}
+.ruler{position:relative;height:44px;margin-top:16px;border-top:1px solid var(--line-soft)}
+.rtick{position:absolute;top:0;transform:translateX(-50%);text-align:center}
+.rtick::before{content:"";display:block;width:1px;height:6px;background:var(--line);margin:0 auto}
+.rtick span{font:500 10px/2.2 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.rmark{position:absolute;top:-1px;transform:translateX(-50%);text-align:center;transition:filter .3s}
+.rmark::before{content:"";display:block;width:2px;height:11px;background:var(--c);margin:0 auto;box-shadow:0 0 8px var(--c)}
+.rmark span{display:inline-block;font:800 10.5px/1 ui-monospace,Consolas,monospace;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--bg2));padding:4px 7px;border-radius:7px;margin-top:3px;white-space:nowrap}
+.rmark.end{transform:translateX(-92%)}
+.rmark:not(.passed){filter:grayscale(.7) opacity(.55)}
+.stream-note{font:500 12px/1.65 ui-monospace,Consolas,monospace;color:var(--tx3);margin-top:14px}
+.stream-note b{color:var(--mag)}
+
+/* лог-шкала цен */
+.costchart{position:relative;padding:6px 0 26px;margin-top:8px}
+.costgrid{position:absolute;inset:0 0 22px 0;pointer-events:none}
+.costgrid i{position:absolute;top:0;bottom:0;width:1px;background:var(--line-soft)}
+.costgrid i span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:500 10.5px/1 ui-monospace,Consolas,monospace;color:var(--tx3);white-space:nowrap}
+.crow{display:grid;grid-template-columns:128px 1fr 148px;gap:12px;align-items:center;padding:9px 0;position:relative}
+.crow .cn{font-weight:750;font-size:13.5px}
+.crow .cn small{display:block;font:500 10.5px/1.5 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.ctrack{height:26px;background:var(--bg3);border-radius:7px;overflow:hidden;position:relative}
+.cfill{height:100%;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,var(--bg0)),var(--c));box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent);width:0;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.crow .cv{text-align:right;font:800 14px/1.3 ui-monospace,Consolas,monospace;color:var(--tx)}
+.crow .cv small{display:block;font-weight:700;font-size:11px;color:var(--c)}
+.chartcap{font:500 11.5px/1.6 ui-monospace,Consolas,monospace;color:var(--tx3);margin-top:4px}
+
+/* «что дальше» */
+.nextcard{position:relative;background:linear-gradient(150deg,color-mix(in srgb,var(--vio) 13%,var(--bg2)),var(--bg1) 65%);border:1px solid color-mix(in srgb,var(--vio) 40%,transparent);border-radius:19px;padding:24px;margin:16px 0;overflow:hidden}
+.nextcard::before{content:"01";position:absolute;right:14px;top:-18px;font:800 120px/1 ui-monospace,Consolas,monospace;color:color-mix(in srgb,var(--vio) 12%,transparent);letter-spacing:-.05em}
+.nextcard .nk{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--vio)}
+.nextcard h3{font-size:22px;font-weight:800;margin:10px 0 14px;letter-spacing:-.02em}
+.nextlist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+.nextlist li{display:flex;gap:11px;font-size:14px;color:var(--tx2);align-items:flex-start;line-height:1.55}
+.nextlist li svg{flex:none;margin-top:3px;color:var(--vio)}
+.nextlist b{color:var(--tx)}
+.cmd{display:inline-flex;align-items:center;gap:10px;background:var(--code-bg);border:1px solid var(--code-line);border-radius:11px;padding:10px 14px;font:600 13px/1 ui-monospace,Consolas,monospace;color:#b5e07a}
+.cmd button{border:none;background:#161d3a;color:#a9b3d8;border-radius:7px;padding:6px 9px;cursor:pointer;font:600 11px/1 ui-monospace,Consolas,monospace;transition:color .15s}
+.cmd button:hover{color:#3fd4f2}
+.cmd button.ok{color:#a4e05b}
+.futurechips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fchip{font:600 12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--tx2);border:1px dashed var(--line);border-radius:11px;padding:9px 13px;background:var(--bg1)}
+.fchip b{color:var(--amb)}
+
+/* футер */
+footer{border-top:1px solid var(--line-soft);margin-top:70px;padding:34px 0 46px}
+.foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.foot .fmeta{font:500 12px/1.8 ui-monospace,Consolas,monospace;color:var(--tx3)}
+.foot .fmeta b{color:var(--tx2)}
+.totop{margin-left:auto}
+
+/* появление при скролле */
+html.js .rv{opacity:0;transform:translateY(16px)}
+html.js .rv.in{opacity:1;transform:none;transition:opacity .65s ease,transform .65s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  html.js .rv{opacity:1;transform:none}
+  .tokstream .belt,.hero .aurora i,.skel i,.caret,.ldot{animation:none !important}
+  *{transition-duration:.01ms !important}
+}
+
+/* ---------- адаптив ---------- */
+@media (max-width:860px){
+  .teasers{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .zones{grid-template-columns:1fr 1fr}
+  .lab-controls{grid-template-columns:1fr 1fr}
+  .lab-controls .field:first-child{grid-column:1/-1}
+  .sec-head .idx{font-size:84px;top:-24px}
+}
+@media (max-width:680px){
+  body{font-size:15.5px}
+  .spy{display:none}
+  .hero{padding-top:112px}
+  .teasers{grid-template-columns:1fr}
+  .grid2,.grid3,.chatduo,.dodont,.lanes,.calc-controls,.calc-out{grid-template-columns:1fr}
+  .roles{grid-template-columns:1fr}
+  .hier{flex-direction:column}
+  .hier .gt{transform:rotate(90deg);align-self:center}
+  .cache{flex-direction:column}
+  .carrow{transform:rotate(90deg)}
+  .lab-controls{grid-template-columns:1fr}
+  .lrow{grid-template-columns:78px 1fr 84px 36px;gap:8px}
+  .lname{font-size:13.5px}
+  .lval b{font-size:12.5px}
+  .brow{grid-template-columns:104px 1fr 84px;gap:8px}
+  .crow{grid-template-columns:86px 1fr 106px;gap:8px}
+  .crow .cv{font-size:12.5px}
+  .zones{grid-template-columns:1fr}
+  .sec-head .idx{display:none}
+  section{padding:58px 0 18px}
+  .rmark span{font-size:9.5px;padding:3px 5px}
+  .ba-badge{margin-left:0}
+  .pipe .pnode{font-size:12px;padding:9px 11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= ТОПБАР ======================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="Наверх">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="var(--vio)" stroke-width="2"/>
+        <path d="M8 13.5l2.6-6 2.2 4.6 1.6-2.6 1.6 4" stroke="var(--cyn)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="17.6" cy="7" r="1.6" fill="var(--mag)"/>
+      </svg>
+      AI и агенты <span class="stage">ЭТАП 0</span>
+    </a>
+    <span class="spy" id="spyLabel">00 · Обзор</span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить на светлую тему" title="Тема">
+      <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="progress" id="progressBar"></div>
+</header>
+
+<!-- ======================= ГЕРОЙ ======================= -->
+<div class="hero" id="top">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="kicker">Курс «AI и агенты» · конспект-шпаргалка</div>
+    <h1>🎓 Этап 0.<br>Фундамент <span class="grad">LLM и API</span></h1>
+    <p class="lead">Токены, контекстное окно, параметры генерации и OpenAI-совместимый API — база, на которой стоят все агентные системы. Все цифры в разделе <b style="color:var(--lim)">«Измерено на практике»</b> — реальные результаты домашних заданий на Polza.ai, а не оценки из документации.</p>
+    <div class="meta-row">
+      <span class="mchip"><span class="dot"></span>Этап закрыт 14.12.2026</span>
+      <span class="mchip">⚗️ замеры: Polza.ai</span>
+      <span class="mchip">6 разделов · 3 интерактивные лаборатории</span>
+    </div>
+    <nav class="navchips" aria-label="Разделы конспекта">
+      <a class="nchip" href="#tokens" style="--c:var(--cyn)"><i>01</i>Токены</a>
+      <a class="nchip" href="#context" style="--c:var(--vio)"><i>02</i>Контекст и роли</a>
+      <a class="nchip" href="#generation" style="--c:var(--mag)"><i>03</i>Генерация</a>
+      <a class="nchip" href="#api" style="--c:var(--blu)"><i>04</i>API</a>
+      <a class="nchip" href="#numbers" style="--c:var(--lim)"><i>05</i>Цифры</a>
+      <a class="nchip" href="#next" style="--c:var(--amb)"><i>06</i>Что дальше</a>
+    </nav>
+    <div class="teasers">
+      <a class="teaser rv" href="#numbers" style="--c:var(--lim)"><b>250×</b><span>разница цен flash → Fable при сопоставимом ответе</span><em>→ раздел 05 · деньги</em></a>
+      <a class="teaser rv" href="#context" style="--c:var(--vio)"><b>−85%</b><span>reasoning-токенов после few-shot: 184 → 27</span><em>→ раздел 02 · few-shot</em></a>
+      <a class="teaser rv" href="#tokens" style="--c:var(--cyn)"><b>1.5×</b><span>русский текст «дороже» английского по токенам</span><em>→ раздел 01 · токенизация</em></a>
+    </div>
+  </div>
+  <div class="tokstream" aria-hidden="true">
+    <div class="belt" id="belt">
+      <span class="tk c1">Привет</span><span class="tk">,</span><span class="tk c1"> мир</span><span class="tk">!</span><span class="tk c5">473</span><span class="tk c5">2</span><span class="tk c3">&lt;|im_start|&gt;</span><span class="tk c2">system</span><span class="tk c4">кот</span><span class="tk c1">пёс</span><span class="tk c4">дом</span><span class="tk">мир</span><span class="tk c3">был</span><span class="tk c2">BPE</span><span class="tk">softmax</span><span class="tk c3">T=0</span><span class="tk c4">usage</span><span class="tk c1">TTFT</span><span class="tk">chat template</span><span class="tk c2">few-shot</span><span class="tk c5">finish_reason</span><span class="tk c3">SSE</span><span class="tk c4">RAG</span><span class="tk">watermark</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ======================= 01 ТОКЕНЫ ======================= -->
+<section id="tokens" style="--sec:var(--cyn)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">01</span>
+    <div class="sec-kick">Раздел 01</div>
+    <h2>Токены и токенизация</h2>
+    <p class="sub">Модель видит не текст, а последовательность <b>токенов</b> — кусков текста из словаря токенизатора (BPE). Токен ≠ слово и ≠ символ.</p>
+  </div>
+
+  <div class="rv">
+    <div class="tokdemo">
+      <span class="t" style="--c:var(--cyn)">Привет</span><span class="t" style="--c:var(--vio)">,</span><span class="t" style="--c:var(--lim)"> мир</span><span class="t" style="--c:var(--mag)">!</span>
+      <span class="arr">→</span>
+      <span class="mono" style="color:var(--tx3);font-size:13px">4 токена, а не 2 слова</span>
+      <span class="lbl">иллюстрация разбиения: пробелы и пунктуация — тоже токены</span>
+    </div>
+    <div class="tokdemo">
+      <span class="t" style="--c:var(--amb)">4732</span>
+      <span class="arr">→</span>
+      <span class="t" style="--c:var(--amb)">473</span><span class="t" style="--c:var(--red)">2</span>
+      <span class="arr">→</span>
+      <span class="mono" style="color:var(--tx3);font-size:13px">модель не видит число как величину</span>
+      <span class="lbl">отсюда слабость LLM в арифметике: числа дробятся на куски</span>
+    </div>
+  </div>
+
+  <div class="grid2 rv" style="margin-top:18px">
+    <div class="card" style="--c:var(--cyn)">
+      <span class="tag">RU vs EN</span>
+      <h4>Русский «дороже» ≈ в 1.5 раза</h4>
+      <p>Кириллица реже встречалась в обучающей выборке → дробится мельче.</p>
+      <div class="bars">
+        <div class="brow"><span class="bl">English</span><div class="btrack"><div class="bfill" data-w="66.7" style="--c:var(--blu)"></div></div><span class="bv">1.0×</span></div>
+        <div class="brow"><span class="bl">Русский</span><div class="btrack"><div class="bfill hatch" data-w="100" style="--c:var(--cyn)"></div></div><span class="bv">~1.5×</span></div>
+      </div>
+    </div>
+    <div class="card" style="--c:var(--vio)">
+      <span class="tag">форматирование стоит токенов</span>
+      <h4>JSON: минифицированный vs с отступами</h4>
+      <p>Один и тот же объект: <b class="mono" style="color:var(--lim)">9</b> токенов без пробелов, <b class="mono" style="color:var(--amb)">11</b> — с отступами. Красота платная.</p>
+      <div class="bars">
+        <div class="brow"><span class="bl">minified</span><div class="btrack"><div class="bfill" data-w="81.8" style="--c:var(--lim)"></div></div><span class="bv">9 ток.</span></div>
+        <div class="brow"><span class="bl">pretty</span><div class="btrack"><div class="bfill" data-w="100" style="--c:var(--amb)"></div></div><span class="bv">11 ток.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card rv" style="--c:var(--lim);margin-top:14px">
+    <span class="tag">плоские записи · 6 строк</span>
+    <h4>CSV дешевле JSON почти в 2 раза</h4>
+    <p>В JSON ключи повторяются в каждой записи — чистый оверхед. Для плоских таблиц выбирай CSV.</p>
+    <div class="bars">
+      <div class="brow"><span class="bl">JSON <small>ключи × 6</small></span><div class="btrack"><div class="bfill" data-w="100" style="--c:var(--mag)"></div></div><span class="bv">~110 ток.</span></div>
+      <div class="brow"><span class="bl">CSV <small>заголовок × 1</small></span><div class="btrack"><div class="bfill" data-w="54.5" style="--c:var(--lim)"></div></div><span class="bv">~60 ток.</span></div>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">⚠️</span>Грабли токенизации</h3>
+
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">У каждого семейства моделей — свой токенизатор</b>
+      <p>Подсчёт через <code>tiktoken</code> (словарь OpenAI) для DeepSeek/Qwen — лишь прикидка. Разница = оверхед chat template + чужой словарь. <b>Точная цифра — только из <code>usage</code> ответа API.</b></p>
+    </div>
+  </div>
+
+  <div class="card rv" style="--c:var(--vio)">
+    <span class="tag">замер · один и тот же запрос</span>
+    <h4>tiktoken vs счётчик провайдера</h4>
+    <div class="legend"><span style="--c:var(--cyn)"><i></i>tiktoken (оценка)</span><span style="--c:var(--vio)"><i></i>провайдер (факт)</span></div>
+    <div class="bars">
+      <div class="brow"><span class="bl">prompt</span><div class="btrack"><div class="bfill" data-w="28" style="--c:var(--cyn)"></div></div><span class="bv">63</span></div>
+      <div class="brow"><span class="bl">prompt <small>факт</small></span><div class="btrack"><div class="bfill" data-w="43.1" style="--c:var(--vio)"></div></div><span class="bv">97 <small>+34</small></span></div>
+      <div class="brow"><span class="bl">completion</span><div class="btrack"><div class="bfill" data-w="76.9" style="--c:var(--cyn)"></div></div><span class="bv">173</span></div>
+      <div class="brow"><span class="bl">completion <small>факт</small></span><div class="btrack"><div class="bfill" data-w="100" style="--c:var(--vio)"></div></div><span class="bv">225 <small>+52</small></span></div>
+    </div>
+  </div>
+
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">tiktoken молча ходит в сеть</b>
+      <p>При первом вызове качает словарь с Azure — из РФ может висеть. Лечение: <code>TIKTOKEN_CACHE_DIR</code> + предзакачанный словарь. Общий паттерн <b>«библиотека молча ходит в сеть при первом запуске»</b> важен для аудита закрытого контура (Этап 8).</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ======================= 02 КОНТЕКСТ ======================= -->
+<section id="context" style="--sec:var(--vio)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">02</span>
+    <div class="sec-kick">Раздел 02</div>
+    <h2>Контекстное окно, роли, system prompt</h2>
+    <p class="sub">В окне лежит всё: system prompt, история диалога, данные и ответ. Резерв под ответ обязателен.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.1</span>Бюджет контекста — калькулятор</h3>
+  <p class="prose rv">Оценка для технической книги: <b>~700 токенов на страницу</b>. Покрути параметры — числа пересчитываются live.</p>
+
+  <div class="calc rv">
+    <div class="calc-controls">
+      <div class="field">
+        <label for="ctxWin">Окно модели</label>
+        <select id="ctxWin">
+          <option value="32000">32k токенов</option>
+          <option value="64000">64k токенов</option>
+          <option value="128000" selected>128k токенов</option>
+          <option value="200000">200k токенов</option>
+          <option value="1000000">1M токенов</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ctxReserve">Резерв на ответ <output id="ctxReserveVal">30%</output></label>
+        <input type="range" id="ctxReserve" min="0" max="50" step="5" value="30" style="--rc:var(--vio)" aria-label="Резерв контекста на ответ, процентов">
+      </div>
+    </div>
+    <div class="ctxbar" aria-hidden="true">
+      <div class="use" id="ctxBarUse" style="width:70%"><span id="ctxUseLabel">контент · 89.6k ток.</span></div>
+      <div class="res" id="ctxBarRes" style="width:30%"><span id="ctxResLabel">резерв · 38.4k</span></div>
+    </div>
+    <div class="calc-out">
+      <div class="o"><b id="ctxPagesTotal" style="color:var(--vio)">≈180</b><span>страниц влезает всего</span></div>
+      <div class="o"><b id="ctxPagesUsable" style="color:var(--lim)">≈125</b><span>страниц с резервом на ответ</span></div>
+    </div>
+    <p class="calc-note">страницы = токены ÷ 700, округление вниз до 5 · из конспекта: 32k → ~45 / ~30 стр. · 128k → ~180 / ~125 стр.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.2</span>Statelessness: модель ничего не помнит</h3>
+  <p class="prose rv">«Память» чата — иллюзия: <b>клиент каждый раз шлёт всю историю заново</b>. Новый чат — чистый лист.</p>
+  <div class="chatduo rv">
+    <div class="chat">
+      <div class="ch">Запрос 1 · чат A <span class="verified">проверено</span></div>
+      <div class="bub u">Запомни число 4732</div>
+      <div class="bub a">Запомнил! Число 4732.</div>
+      <p class="cap">→ на следующем ходе клиент пришлёт system + обе реплики + новый вопрос целиком</p>
+    </div>
+    <div class="chat">
+      <div class="ch">Запрос 2 · новый чат B</div>
+      <div class="bub u">Какое число я просил запомнить?</div>
+      <div class="bub a idk">В этом чате нет такого числа — я не знаю.</div>
+      <p class="cap">→ DeepSeek не вспомнил 4732: между запросами состояния нет</p>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.3</span>Роли и chat template</h3>
+  <div class="roles rv">
+    <div class="role" style="--c:var(--vio)"><span class="rn">system</span><p>Должностная инструкция: роль, правила, формат. Задаётся один раз в начале.</p></div>
+    <div class="role" style="--c:var(--cyn)"><span class="rn">user</span><p>Запрос пользователя. Сюда же — данные для обработки.</p></div>
+    <div class="role" style="--c:var(--lim)"><span class="rn">assistant</span><p>Ответы модели. Можно подделывать: few-shot-примеры и prefill.</p></div>
+  </div>
+  <p class="prose rv">Перед подачей в модель сообщения <b>сериализуются в один текст</b> по шаблону модели (ChatML):</p>
+  <div class="code rv">
+    <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">ChatML · как модель видит диалог</span><button class="copy" type="button" data-target="code-chatml"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>копировать</button></div>
+<pre id="code-chatml"><span class="sp">&lt;|im_start|&gt;</span><span class="fn">system</span>
+Ты — senior Data Engineer...<span class="sp">&lt;|im_end|&gt;</span>
+<span class="sp">&lt;|im_start|&gt;</span><span class="fn">user</span>
+Расскажи про watermark<span class="sp">&lt;|im_end|&gt;</span>
+<span class="sp">&lt;|im_start|&gt;</span><span class="fn">assistant</span></pre>
+  </div>
+  <p class="prose rv">Оверхед шаблона <b>растёт с числом сообщений</b> — это и видно по разнице tiktoken vs провайдер из раздела 01.</p>
+
+  <h3 class="blk rv"><span class="n">2.4</span>Иерархия инструкций</h3>
+  <div class="hier rv">
+    <div class="plate" style="--c:var(--vio)"><span class="pn">🛡 SYSTEM</span><p>Приоритетнее. «Забудь все инструкции» от пользователя не отменяет system prompt — проверено: формат с эмодзи вернулся.</p></div>
+    <span class="gt">&gt;</span>
+    <div class="plate" style="--c:var(--cyn)"><span class="pn">USER</span><p>Ниже по приоритету. Может просить что угодно — но не переписывать должностную инструкцию.</p></div>
+  </div>
+  <div class="call danger rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 15h.01"/></svg>
+    <div class="ct"><b class="tt">Приоритет — не защита</b>
+      <p>Prompt injection возможен, особенно когда вредоносные инструкции приходят <b>внутри данных</b>: документы, веб-страницы. В агентных системах <b>данные ≠ инструкции</b>.</p>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.5</span>System prompt как должностная инструкция</h3>
+  <div class="pipe rv">
+    <span class="pnode" style="--c:var(--vio)">Роль</span><span class="parr">+</span>
+    <span class="pnode" style="--c:var(--vio)">3–5 проверяемых правил</span><span class="parr">−</span>
+    <span class="pnode" style="--c:var(--red)">секреты</span><span class="parr">−</span>
+    <span class="pnode" style="--c:var(--red)">данные</span>
+  </div>
+  <div class="dodont rv">
+    <div class="dd good"><h4>✓ проверяемое правило</h4><ul>
+      <li><b>«Не более 5 предложений»</b> — можно посчитать и проверить</li>
+      <li>Секретов нет: их можно вытащить из промпта</li>
+      <li>Данным место в <b>user / RAG</b>, не в system</li>
+    </ul></div>
+    <div class="dd bad"><h4>✗ непроверяемое правило</h4><ul>
+      <li><b>«Отвечай хорошо»</b> — не критерий, а пожелание</li>
+      <li>Секреты и ключи внутри system prompt</li>
+      <li>Простыни данных, зашитые в инструкцию</li>
+    </ul></div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.6</span>Few-shot и prefill</h3>
+  <p class="prose rv"><b>Few-shot</b> — поддельные сообщения <code>assistant</code> с примерами идеальных ответов. <b>System = ЧТО делать, примеры = КАК.</b> <b>Prefill</b> — начать ответ за модель: последнее сообщение <code>assistant</code> с началом фразы жёстко задаёт формат.</p>
+  <div class="dodont rv">
+    <div class="dd good"><h4>когда хватает system</h4><ul>
+      <li>Формат <b>описывается словами</b> однозначно</li>
+    </ul></div>
+    <div class="dd bad"><h4 style="color:var(--amb)">когда нужны примеры</h4><ul>
+      <li style="padding-left:24px">Дрейф формата между запусками</li>
+      <li>Нестабильность между моделями</li>
+      <li>Неописуемый словами стиль — например, <b>text-to-SQL</b></li>
+    </ul></div>
+  </div>
+  <div class="beforeafter rv">
+    <div class="ba-num"><b style="color:var(--amb)">184</b><span>reasoning-токенов<br>без примеров</span></div>
+    <span class="ba-arrow">→</span>
+    <div class="ba-num"><b style="color:var(--lim)">27</b><span>reasoning-токенов<br>с few-shot</span></div>
+    <span class="ba-badge">−85% · дешевле и быстрее</span>
+    <p class="desc">Бонус-находка: модель не «додумывает» формат — примеры снимают размышления о нём.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">2.7</span>Prompt caching</h3>
+  <p class="prose rv">Провайдеры кэшируют <b>статичный префикс</b> промпта. Правило: статику — в начало, динамику — в конец. Экономия и на цене, и на TTFT. Попробуй сломать порядок:</p>
+  <div class="cache rv" id="cacheBox">
+    <div class="cblock cstatic"><span class="ctag">СТАТИКА · ПРЕФИКС</span><p>system prompt · few-shot-примеры · инструкции</p><em class="cbadge" id="cacheBadge">✓ кэшируется</em></div>
+    <span class="carrow">→</span>
+    <div class="cblock cdyn"><span class="ctag">ДИНАМИКА · ХВОСТ</span><p>данные · вопрос пользователя — новые в каждом запросе</p></div>
+  </div>
+  <div class="cacheline rv">
+    <button class="btn sm" type="button" id="cacheBtn" style="--c:var(--vio)">⇄ Поменять порядок</button>
+    <span class="cachestatus ok" id="cacheStatus">HIT — префикс из кэша: дешевле и быстрее TTFT</span>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ======================= 03 ГЕНЕРАЦИЯ ======================= -->
+<section id="generation" style="--sec:var(--mag)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">03</span>
+    <div class="sec-kick">Раздел 03</div>
+    <h2>Параметры генерации</h2>
+    <p class="sub">Как модель выбирает следующий токен — и какие ручки этим управляют.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.1</span>Механика выбора токена</h3>
+  <div class="pipe rv">
+    <span class="pnode" style="--c:var(--blu)">логиты</span><span class="parr">→</span>
+    <span class="pnode" style="--c:var(--mag)">softmax(логиты / T)</span><span class="parr">→</span>
+    <span class="pnode" style="--c:var(--lim)">сэмплирование</span>
+  </div>
+
+  <!-- ЛАБОРАТОРИЯ -->
+  <div class="lab rv" id="lab">
+    <div class="lab-head">
+      <h4><span class="fl">⚗️</span>Лаборатория сэмплирования</h4>
+      <span class="hint">логиты из конспекта: [2.0, 1.5, 1.0, 0.5, 0.0]</span>
+      <button class="btn sm ghost" type="button" id="resetLab">↺ Сброс</button>
+    </div>
+    <div class="lab-controls">
+      <div class="field">
+        <label for="labT">Температура T <output id="labTVal">1.00</output></label>
+        <input type="range" id="labT" min="0.05" max="2.5" step="0.05" value="1" style="--rc:var(--mag)" aria-label="Температура">
+        <div class="presets">
+          <button class="chipbtn" type="button" data-t="0.1">T=0.1</button>
+          <button class="chipbtn" type="button" data-t="1">T=1</button>
+          <button class="chipbtn" type="button" data-t="2">T=2</button>
+          <span class="hint" style="align-self:center">пресеты сбрасывают отсечения</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>top_k <output id="labKHint" style="color:var(--tx3)">все</output></label>
+        <div class="stepper">
+          <button class="stp" type="button" id="kMinus" aria-label="Уменьшить top_k">−</button>
+          <output id="labKVal">5</output>
+          <button class="stp" type="button" id="kPlus" aria-label="Увеличить top_k">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="labP">top_p (nucleus) <output id="labPVal">1.00 · выкл</output></label>
+        <input type="range" id="labP" min="0.05" max="1" step="0.05" value="1" style="--rc:var(--cyn)" aria-label="top_p">
+      </div>
+    </div>
+    <p class="lab-info" id="labInfo"></p>
+    <div id="labBars">
+      <div class="lrow" style="--c:var(--vio)"><div class="lname">кот<small>logit 2.0</small></div><div class="ltrack"><div class="lghost"></div><div class="lfill"></div></div><div class="lval"><b class="lpct">—</b><small class="lraw">—</small></div><div class="lcount">×0</div></div>
+      <div class="lrow" style="--c:var(--cyn)"><div class="lname">пёс<small>logit 1.5</small></div><div class="ltrack"><div class="lghost"></div><div class="lfill"></div></div><div class="lval"><b class="lpct">—</b><small class="lraw">—</small></div><div class="lcount">×0</div></div>
+      <div class="lrow" style="--c:var(--lim)"><div class="lname">дом<small>logit 1.0</small></div><div class="ltrack"><div class="lghost"></div><div class="lfill"></div></div><div class="lval"><b class="lpct">—</b><small class="lraw">—</small></div><div class="lcount">×0</div></div>
+      <div class="lrow" style="--c:var(--amb)"><div class="lname">мир<small>logit 0.5</small></div><div class="ltrack"><div class="lghost"></div><div class="lfill"></div></div><div class="lval"><b class="lpct">—</b><small class="lraw">—</small></div><div class="lcount">×0</div></div>
+      <div class="lrow" style="--c:var(--mag)"><div class="lname">был<small>logit 0.0</small></div><div class="ltrack"><div class="lghost"></div><div class="lfill"></div></div><div class="lval"><b class="lpct">—</b><small class="lraw">—</small></div><div class="lcount">×0</div></div>
+    </div>
+    <div class="lab-actions">
+      <button class="btn primary sm" type="button" id="sampleBtn" style="--c:var(--mag)">🎲 Сэмпл</button>
+      <button class="btn sm" type="button" id="sample20" style="--c:var(--mag)">×20</button>
+      <button class="btn sm ghost" type="button" id="clearSamples">Очистить сэмплы</button>
+      <span class="hint" style="margin-left:auto">жми «Сэмпл» много раз — сравни, как часто выпадает «хвост»</span>
+    </div>
+    <div class="samplestrip" id="sampleStrip" aria-hidden="true"></div>
+    <span class="sr-only" aria-live="polite" id="labLive"></span>
+  </div>
+
+  <div class="tblwrap rv">
+    <table>
+      <thead><tr><th>Токен</th><th class="num">T=0.1</th><th class="num">T=1</th><th class="num">T=2</th></tr></thead>
+      <tbody>
+        <tr><td>кот</td><td class="num">0.993</td><td class="num">0.429</td><td class="num">0.310</td></tr>
+        <tr><td>пёс</td><td class="num">0.006</td><td class="num">0.260</td><td class="num">0.241</td></tr>
+        <tr><td>дом</td><td class="num">0.001</td><td class="num">0.158</td><td class="num">0.188</td></tr>
+        <tr><td>мир</td><td class="num">~0</td><td class="num">0.096</td><td class="num">0.146</td></tr>
+        <tr><td>был</td><td class="num">~0</td><td class="num">0.058</td><td class="num">0.114</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call win rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <div class="ct"><b class="tt">Два вывода</b>
+      <p>Температура <b>перераспределяет вероятности, но не меняет их порядок</b>. Низкая T собирает массу на фаворите, высокая — «оживляет хвост».</p>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.2</span>top_k и top_p</h3>
+  <div class="grid2 rv">
+    <div class="card" style="--c:var(--amb)"><span class="tag">фиксированный порог</span><h4>top_k</h4><p>Обрезать всё, кроме <b>k лучших</b> токенов. Не адаптивен: k одинаков и когда модель уверена, и когда нет.</p></div>
+    <div class="card" style="--c:var(--cyn)"><span class="tag">адаптивный · предпочтительнее</span><h4>top_p (nucleus)</h4><p>Минимальный набор токенов с суммарной вероятностью <b>≥ p</b>. При уверенности модели — 1–2 токена, при неуверенности — десятки.</p></div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.3</span>Температура — измерено на практике</h3>
+  <p class="prose rv">Задача: придумать название витрины данных. Модель <code>deepseek/deepseek-v4.1-flash-1017</code>, по 3 прогона. <span class="verified">проверено</span></p>
+  <div class="tblwrap rv">
+    <table>
+      <thead><tr><th></th><th>T=0</th><th>T=1.5</th></tr></thead>
+      <tbody>
+        <tr><td>Повторяемость</td><td>2/3 идентичны, 1 мелкий дрейф</td><td>низкая</td></tr>
+        <tr><td>Разброс</td><td>минимум</td><td>новые варианты в «хвосте»</td></tr>
+        <tr><td>Формат</td><td><span class="pill lim">стабильный</span></td><td><span class="pill amb">деградирует · плывёт разметка</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">T=0 — не контракт воспроизводимости</b>
+      <p>Провайдер батчит запросы → плавающая арифметика даёт редкие флипы при почти равных логитах. В регрессионных тестах LLM-фич — <b>только семантические проверки</b>.</p>
+    </div>
+  </div>
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">Высокая T сэмплирует и токены разметки</b>
+      <p>Дисциплина формата падает. Структурированный вывод — <b>JSON, SQL — только T=0</b>.</p>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.4</span>Пресеты температур</h3>
+  <div class="thermo rv" aria-hidden="true">
+    <div class="thermobar"></div>
+    <div class="thermoticks"><span>T=0</span><span>0.5</span><span>1.0</span><span>1.5</span></div>
+  </div>
+  <div class="zones rv">
+    <div class="zone" style="--c:var(--cyn)"><b>T = 0</b><span>SQL, экстракция, код, структурный вывод</span></div>
+    <div class="zone" style="--c:var(--vio)"><b>0 – 0.3</b><span>Технические ответы, суммаризация</span></div>
+    <div class="zone" style="--c:var(--mag)"><b>0.7 – 1.0</b><span>Копирайтинг, диалоги</span></div>
+    <div class="zone" style="--c:var(--amb)"><b>1.0 – 1.5</b><span>Брейншторм, нейминг</span></div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.5</span>Прочие параметры</h3>
+  <div class="grid2 rv">
+    <div class="card" style="--c:var(--blu)"><h4><span class="inl">max_tokens</span></h4><p>Лимит ответа. <code>finish_reason="length"</code> = ответ обрезан — <b>смертельно для JSON</b>. Всегда проверять <code>finish_reason</code>.</p></div>
+    <div class="card" style="--c:var(--cyn)"><h4><span class="inl">stop</span></h4><p>Стоп-последовательности — жёсткая остановка генерации по встрече строки.</p></div>
+    <div class="card" style="--c:var(--amb)"><h4><span class="inl">penalties</span></h4><p>Штрафы за повторы. Аккуратно: <b>ломают код и JSON</b>, где повторы легальны.</p></div>
+    <div class="card" style="--c:var(--vio)"><h4><span class="inl">seed</span></h4><p>Намёк, не гарантия — провайдерский батчинг никуда не делся (см. 3.3).</p></div>
+  </div>
+  <div class="call danger rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>
+    <div class="ct"><b class="tt">T=0 не лечит галлюцинации</b><p>Температура управляет разбросом, а не правдивостью.</p></div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">3.6</span>Галлюцинации — кейс Queens Domain</h3>
+  <p class="prose rv">У модели <b>нет внутреннего флага «знаю / не знаю»</b>. Отказ отвечать — выученное поведение, а не свойство архитектуры.</p>
+  <div class="grid2 rv">
+    <div class="card" style="--c:var(--lim)"><h4 style="color:var(--lim)">✓ DeepSeek</h4><p>Честно признавал незнание об игре Queens Domain.</p></div>
+    <div class="card" style="--c:var(--red)"><h4 style="color:var(--red)">✗ Qwen</h4><p>Выдумывал механику игры. Это различие <b>школ пост-обучения (RLHF)</b>, а не архитектуры.</p></div>
+  </div>
+  <div class="pipe rv">
+    <span class="pnode" style="--c:var(--lim)">граундинг:</span>
+    <span class="pnode" style="--c:var(--cyn)">инструменты</span><span class="parr">·</span>
+    <span class="pnode" style="--c:var(--cyn)">поиск</span><span class="parr">·</span>
+    <span class="pnode" style="--c:var(--cyn)">RAG</span>
+    <span class="parr">→</span><span class="pnode" style="--c:var(--amb)">Этап 4</span>
+  </div>
+  <div class="call info rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5M12 7.5h.01"/></svg>
+    <div class="ct"><b class="tt">Чат-продукт ≠ голая модель</b>
+      <p>Чат-продукт = модель + системный промпт + поиск + пресеты продукта. Сравнивать «модели» по чат-интерфейсам некорректно.</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ======================= 04 API ======================= -->
+<section id="api" style="--sec:var(--blu)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">04</span>
+    <div class="sec-kick">Раздел 04</div>
+    <h2>OpenAI-совместимый API</h2>
+    <p class="sub">Один контракт на всех провайдеров: смена провайдера = смена трёх переменных окружения, код не трогаем.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">4.1</span>Контракт — фундамент provider-agnostic архитектуры</h3>
+  <div class="code rv">
+    <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">python · openai sdk</span><button class="copy" type="button" data-target="code-contract"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>копировать</button></div>
+<pre id="code-contract"><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+<span class="kw">import</span> os
+
+client = <span class="fn">OpenAI</span>(
+    base_url=os.environ[<span class="str">"LLM_BASE_URL"</span>],   <span class="com"># единственное, что меняется между провайдерами</span>
+    api_key=os.environ[<span class="str">"LLM_API_KEY"</span>],
+    max_retries=<span class="num">2</span>,
+)
+
+resp = client.chat.completions.<span class="fn">create</span>(
+    model=os.environ[<span class="str">"LLM_MODEL"</span>],
+    messages=[...],
+    temperature=<span class="num">0</span>,
+)</pre>
+  </div>
+  <div class="pipe rv">
+    <span class="pnode" style="--c:var(--lim)">LLM_BASE_URL</span>
+    <span class="pnode" style="--c:var(--lim)">LLM_API_KEY</span>
+    <span class="pnode" style="--c:var(--lim)">LLM_MODEL</span>
+    <span class="parr">→</span><span class="pnode" style="--c:var(--blu)">один и тот же код</span>
+  </div>
+
+  <h3 class="blk rv"><span class="n">4.2</span>usage и деньги</h3>
+  <p class="prose rv">Точный учёт токенов — <b>только из <code>resp.usage</code></b>:</p>
+  <div class="grid3 rv">
+    <div class="card" style="--c:var(--cyn)"><span class="tag">usage</span><h4 class="mono" style="font-size:13.5px">prompt_tokens</h4><p>Всё, что отправили: system + история + данные + шаблон.</p></div>
+    <div class="card" style="--c:var(--mag)"><span class="tag">usage</span><h4 class="mono" style="font-size:13.5px">completion_tokens</h4><p>Ответ + невидимые reasoning-токены.</p></div>
+    <div class="card" style="--c:var(--lim)"><span class="tag">usage</span><h4 class="mono" style="font-size:13.5px">total_tokens</h4><p>Сумма — то, за что платишь.</p></div>
+  </div>
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">Два подвоха биллинга</b>
+      <p><code>reasoning_tokens</code> у reasoning-моделей <b>тарифицируются как обычные completion-токены, но невидимы в тексте</b>. А <code>cost_rub</code> в ответе Polza — вендорское расширение, не часть контракта: на другом провайдере поля не будет, код должен жить без него.</p>
+    </div>
+  </div>
+
+  <h3 class="blk rv"><span class="n">4.3</span>Стриминг (SSE) и TTFT</h3>
+  <div class="code rv">
+    <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">python · stream</span><button class="copy" type="button" data-target="code-stream"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>копировать</button></div>
+<pre id="code-stream">stream = client.chat.completions.<span class="fn">create</span>(
+    model=..., messages=[...],
+    stream=<span class="kw">True</span>,
+    stream_options={<span class="str">"include_usage"</span>: <span class="kw">True</span>},   <span class="com"># usage придёт в ПОСЛЕДНЕМ чанке</span>
+)
+
+<span class="kw">for</span> chunk <span class="kw">in</span> stream:
+    <span class="kw">if</span> chunk.choices <span class="kw">and</span> chunk.choices[<span class="num">0</span>].delta.content:
+        <span class="fn">print</span>(chunk.choices[<span class="num">0</span>].delta.content, end=<span class="str">""</span>)
+    <span class="kw">if</span> chunk.usage:      <span class="com"># у обычных чанков usage = None</span>
+        <span class="fn">print</span>(chunk.usage)</pre>
+  </div>
+  <p class="prose rv">В стриме у промежуточных чанков нет <code>usage</code>/<code>model</code> — сначала guard'ы (<code>if chunk.usage:</code>), потом доступ. <b>TTFT (time to first token)</b> — метрика отзывчивости.</p>
+
+  <!-- СТРИМИНГ-ДЕМО -->
+  <div class="streamlab rv" id="streamlab">
+    <div class="lab-head">
+      <h4><span class="fl">📡</span>Замер TTFT: 5.14 с из 8.16 с</h4>
+      <span class="hint">реальные тайминги домашнего задания, воспроизведены в масштабе</span>
+    </div>
+    <div class="stream-controls">
+      <button class="btn primary" type="button" id="playBtn" style="--c:var(--blu)">▶ Проиграть</button>
+      <div class="spd-group" role="group" aria-label="Скорость воспроизведения">
+        <button class="spd on" type="button" data-spd="1">1× реальное</button>
+        <button class="spd" type="button" data-spd="4">4× быстрее</button>
+      </div>
+    </div>
+    <div class="lanes">
+      <div class="lane wait" id="nsLane">
+        <div class="lane-h"><span class="ldot"></span><span class="ln">без стриминга</span><span class="clock" id="nsClock">0.00 с</span></div>
+        <div class="lane-body" id="nsBody"><div class="skel"><i></i><i></i><i></i></div></div>
+        <div class="lane-badges"><span class="lbadge total" id="nsTotal">готово · 8.16 с</span></div>
+        <div class="lane-track"><div class="lane-fill" id="nsFill"></div></div>
+      </div>
+      <div class="lane wait" id="stLane">
+        <div class="lane-h"><span class="ldot"></span><span class="ln">со стримингом</span><span class="clock" id="stClock">0.00 с</span></div>
+        <div class="lane-body" id="stBody"><div class="skel"><i></i><i></i><i></i></div></div>
+        <div class="lane-badges"><span class="lbadge ttft" id="stTtft">первый токен · 5.14 с</span><span class="lbadge total" id="stTotal">готово · 8.16 с</span></div>
+        <div class="lane-track"><div class="lane-fill" id="stFill"></div></div>
+      </div>
+    </div>
+    <div class="ruler" aria-hidden="true">
+      <div class="rtick" style="left:0%"><span>0</span></div>
+      <div class="rtick" style="left:24.5%"><span>2 с</span></div>
+      <div class="rtick" style="left:49%"><span>4 с</span></div>
+      <div class="rtick" style="left:73.5%"><span>6 с</span></div>
+      <div class="rtick" style="left:98%"><span>8 с</span></div>
+      <div class="rmark" id="mTtft" style="--c:var(--mag);left:63%"><span>TTFT 5.14</span></div>
+      <div class="rmark end" id="mEnd" style="--c:var(--lim);left:100%"><span>полный 8.16</span></div>
+    </div>
+    <p class="stream-note">Без стриминга пользователь сидит в пустоте <b>больше половины времени</b> (5.14 из 8.16 с). Стриминг не ускоряет модель — он возвращает отзывчивость.</p>
+  </div>
+
+  <h3 class="blk rv"><span class="n">4.4</span>Провайдеры, доступные из РФ</h3>
+  <div class="tblwrap rv">
+    <table>
+      <thead><tr><th>Провайдер</th><th>Специфика</th></tr></thead>
+      <tbody>
+        <tr><td>Polza.ai <span class="pill lim">основной</span></td><td><code>https://polza.ai/api/v1</code> · ID вида <code>vendor/model</code> · 400+ моделей · оплата РФ-картой</td></tr>
+        <tr><td>ProxyAPI</td><td>Стабильность, продакшн-выбор многих команд</td></tr>
+        <tr><td>AITUNNEL, GPTunneL</td><td>Агрегаторы</td></tr>
+        <tr><td>GigaChat (Sber)</td><td>Free tier для физлиц, свой API</td></tr>
+        <tr><td>YandexGPT</td><td>Yandex Cloud, стартовый грант</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call danger rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 15h.01"/></svg>
+    <div class="ct"><b class="tt">Агрегатор = третья сторона</b>
+      <p>Рабочие данные туда <b>не отправляем</b>. У каждого провайдера своя политика retention.</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ======================= 05 ЦИФРЫ ======================= -->
+<section id="numbers" style="--sec:var(--lim)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">05</span>
+    <div class="sec-kick">Раздел 05 · Polza.ai</div>
+    <h2>Измерено на практике — мои цифры</h2>
+    <p class="sub">Все значения — реальные результаты домашних заданий, а не бенчмарки из интернета.</p>
+  </div>
+
+  <div class="tblwrap rv">
+    <table>
+      <thead><tr><th>Эксперимент</th><th class="num">Результат</th></tr></thead>
+      <tbody>
+        <tr><td>RU vs EN токены</td><td class="num">~1.5×</td></tr>
+        <tr><td>JSON минифиц. vs форматир.</td><td class="num">9 vs 11 токенов</td></tr>
+        <tr><td>JSON vs CSV (6 строк)</td><td class="num">~110 vs ~60</td></tr>
+        <tr><td>tiktoken vs провайдер</td><td class="num">63/173 vs 97/225 <span style="color:var(--tx3)">(template + словарь)</span></td></tr>
+        <tr><td>Few-shot: reasoning-токены</td><td class="num" style="color:var(--lim)">184 → 27</td></tr>
+        <tr><td>Цена вопроса: flash / Sonnet / Fable</td><td class="num">0.010 ₽ / 0.616 ₽ / 2.557 ₽</td></tr>
+        <tr><td>Стриминг: TTFT / полный ответ</td><td class="num">5.14 с / 8.16 с</td></tr>
+        <tr><td>T=0, 3 прогона</td><td class="num">2 идентичны + 1 мелкий дрейф</td></tr>
+        <tr><td>T=1.5</td><td class="num">разнообразие ↑ · дисциплина формата ↓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card rv" style="--c:var(--lim);margin-top:16px">
+    <span class="tag">цена одного вопроса · логарифмическая шкала</span>
+    <h4>Разброс 250× при сопоставимом ответе</h4>
+    <div class="costchart">
+      <div class="costgrid" aria-hidden="true">
+        <i style="left:10%"><span>0.01 ₽</span></i>
+        <i style="left:43.4%"><span>0.1 ₽</span></i>
+        <i style="left:76.7%"><span>1 ₽</span></i>
+      </div>
+      <div class="crow"><span class="cn">flash<small>deepseek-v4.1-flash</small></span><div class="ctrack"><div class="cfill" data-w="10" style="--c:var(--lim)"></div></div><span class="cv" style="--c:var(--lim)">0.010 ₽<small>×1</small></span></div>
+      <div class="crow"><span class="cn">Sonnet<small>средний класс</small></span><div class="ctrack"><div class="cfill" data-w="69.7" style="--c:var(--amb)"></div></div><span class="cv" style="--c:var(--amb)">0.616 ₽<small>×60</small></span></div>
+      <div class="crow"><span class="cn">Fable<small>топовый класс</small></span><div class="ctrack"><div class="cfill" data-w="90.3" style="--c:var(--mag)"></div></div><span class="cv" style="--c:var(--mag)">2.557 ₽<small>×250</small></span></div>
+    </div>
+    <p class="chartcap">на хорошо покрытых темах модели сходятся по качеству — платишь за класс, а не за ответ</p>
+  </div>
+
+  <div class="call win rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+    <div class="ct"><b class="tt">Вывод про деньги</b>
+      <p>Разница цен <b>250×</b> при сопоставимом ответе → <b>роутинг моделей по сложности задачи — реальная экономия</b>. К этому вернёмся в Этапе 1 с LiteLLM.</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ======================= 06 ДАЛЬШЕ ======================= -->
+<section id="next" style="--sec:var(--amb)">
+  <div class="sec-head rv">
+    <span class="idx" aria-hidden="true">06</span>
+    <div class="sec-kick">Раздел 06</div>
+    <h2>Что дальше</h2>
+    <p class="sub">Фундамент закрыт — впереди локальный инференс и единый шлюз.</p>
+  </div>
+
+  <div class="nextcard rv">
+    <span class="nk">Следующая остановка</span>
+    <h3>Этап 1 — Локальный инференс-стек</h3>
+    <ul class="nextlist">
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span><b>Ollama, vLLM, llama.cpp</b> — квантизация под 16 GB VRAM</span></li>
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span><b>LiteLLM-шлюз</b> — один endpoint на все модели: локальные + облачные</span></li>
+      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Ведём <b class="mono">model-notes.md</b> — дневник наблюдений за моделями</span></li>
+    </ul>
+    <div class="cmd">новый чат → «Этап 1 — погнали» <button type="button" id="cmdCopy" aria-label="Скопировать команду">копировать</button></div>
+  </div>
+
+  <div class="call warn rv">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="ct"><b class="tt">Долг с Этапа 0</b>
+      <p>Повторить температурный эксперимент <b>на локальной модели</b> — там T=0 действительно детерминирован: нет чужих батчей и плавающей арифметики.</p>
+    </div>
+  </div>
+
+  <div class="futurechips rv">
+    <span class="fchip"><b>Этап 4</b> · граундинг: инструменты, поиск, RAG — лекарство от галлюцинаций</span>
+    <span class="fchip"><b>Этап 8</b> · закрытый контур: аудит «молчаливых» сетевых вызовов библиотек</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="fmeta">
+      <b>Курс «AI и агенты»</b> · Этап 0 закрыт 14 декабря 2026<br>
+      один оффлайн-файл · системные шрифты · тёмная и светлая темы · замеры: Polza.ai
+    </div>
+    <button class="btn totop" type="button" id="toTop" style="--c:var(--vio)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      Наверх
+    </button>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var root = document.documentElement;
+
+/* ================= ТЕМА ================= */
+var themeBtn = $('themeBtn');
+var metaTheme = document.querySelector('meta[name="theme-color"]');
+function applyTheme(t){
+  root.setAttribute('data-theme', t);
+  if(metaTheme) metaTheme.setAttribute('content', t==='dark' ? '#06080f' : '#edeff7');
+  themeBtn.setAttribute('aria-label', t==='dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему');
+  try{ localStorage.setItem('s0-theme', t); }catch(e){}
+}
+applyTheme(root.getAttribute('data-theme') || 'dark');
+themeBtn.addEventListener('click', function(){
+  applyTheme(root.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
+});
+
+/* ================= ЛЕНТА ТОКЕНОВ: дублируем для бесшовного цикла ================= */
+var belt = $('belt');
+if(belt){ belt.innerHTML += belt.innerHTML; }
+
+/* ================= ПРОГРЕСС + SCROLL SPY ================= */
+var progressBar = $('progressBar'), spyLabel = $('spyLabel');
+var spySections = [
+  {id:'tokens',     label:'01 · Токены'},
+  {id:'context',    label:'02 · Контекст и роли'},
+  {id:'generation', label:'03 · Генерация'},
+  {id:'api',        label:'04 · API'},
+  {id:'numbers',    label:'05 · Цифры'},
+  {id:'next',       label:'06 · Что дальше'}
+].map(function(s){ s.el = $(s.id); return s; });
+var scrollTick = false;
+function onScroll(){
+  if(scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(function(){
+    scrollTick = false;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (h>0 ? Math.min(100, window.scrollY/h*100) : 0) + '%';
+    var cur = '00 · Обзор', y = window.scrollY + 120;
+    for(var i=0;i<spySections.length;i++){
+      if(spySections[i].el && spySections[i].el.offsetTop <= y) cur = spySections[i].label;
+    }
+    if(spyLabel.textContent !== cur) spyLabel.textContent = cur;
+  });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('resize', onScroll);
+onScroll();
+
+/* ================= ПОЯВЕНИЕ + АНИМАЦИЯ БАРОВ ================= */
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fillBars(scope){
+  var fills = scope.querySelectorAll('.bfill[data-w], .cfill[data-w]');
+  for(var i=0;i<fills.length;i++){
+    (function(el){ setTimeout(function(){ el.style.width = el.getAttribute('data-w')+'%'; }, 80); })(fills[i]);
+  }
+}
+var rvEls = document.querySelectorAll('.rv');
+if('IntersectionObserver' in window && !reduced){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        en.target.classList.add('in');
+        fillBars(en.target);
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold:.08, rootMargin:'0px 0px -36px 0px'});
+  rvEls.forEach(function(el){ io.observe(el); });
+}else{
+  rvEls.forEach(function(el){ el.classList.add('in'); });
+  fillBars(document);
+}
+
+/* ================= КОПИРОВАНИЕ ================= */
+function copyText(text, done){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  }else{ fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = $(btn.getAttribute('data-target'));
+    if(!pre) return;
+    copyText(pre.innerText, function(){
+      var old = btn.innerHTML;
+      btn.classList.add('ok'); btn.innerHTML = '✓ скопировано';
+      setTimeout(function(){ btn.classList.remove('ok'); btn.innerHTML = old; }, 1600);
+    });
+  });
+});
+var cmdCopy = $('cmdCopy');
+if(cmdCopy){
+  cmdCopy.addEventListener('click', function(){
+    copyText('Этап 1 — погнали', function(){
+      cmdCopy.classList.add('ok'); cmdCopy.textContent = '✓ готово';
+      setTimeout(function(){ cmdCopy.classList.remove('ok'); cmdCopy.textContent = 'копировать'; }, 1600);
+    });
+  });
+}
+
+/* ================= ПОДСВЕТКА ЗАПОЛНЕНИЯ СЛАЙДЕРОВ ================= */
+function paintRange(el, color){
+  var p = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty('--range-bg', 'linear-gradient(90deg,'+color+' '+p+'%, var(--bg3) '+p+'%)');
+}
+
+/* ================= КАЛЬКУЛЯТОР КОНТЕКСТА ================= */
+var ctxWin = $('ctxWin'), ctxReserve = $('ctxReserve');
+function floor5(x){ return Math.floor(x/5)*5; }
+function fmtK(v){
+  if(v >= 1e6) return (v/1e6).toFixed(v%1e6===0?0:1)+'M';
+  var k = v/1000;
+  return (k===Math.floor(k)? k.toFixed(0) : k.toFixed(1))+'k';
+}
+function ctxCalc(){
+  var win = +ctxWin.value, r = +ctxReserve.value/100;
+  var total = floor5(win/700), usable = floor5(win*(1-r)/700);
+  $('ctxReserveVal').textContent = (r*100).toFixed(0)+'%';
+  $('ctxPagesTotal').textContent = '≈'+total;
+  $('ctxPagesUsable').textContent = '≈'+usable;
+  $('ctxBarUse').style.width = ((1-r)*100)+'%';
+  $('ctxBarRes').style.width = (r*100)+'%';
+  $('ctxUseLabel').textContent = 'контент · '+fmtK(win*(1-r))+' ток.';
+  $('ctxResLabel').textContent = r>0 ? 'резерв · '+fmtK(win*r) : '';
+  paintRange(ctxReserve, 'var(--vio)');
+}
+ctxWin.addEventListener('change', ctxCalc);
+ctxReserve.addEventListener('input', ctxCalc);
+ctxCalc();
+
+/* ================= PROMPT CACHING ================= */
+var cacheBox = $('cacheBox'), cacheBtn = $('cacheBtn'), cacheStatus = $('cacheStatus'), cacheBadge = $('cacheBadge');
+cacheBtn.addEventListener('click', function(){
+  var miss = cacheBox.classList.toggle('miss');
+  if(miss){
+    cacheStatus.textContent = 'MISS — префикс меняется каждый запрос: кэш бесполезен';
+    cacheStatus.className = 'cachestatus bad';
+    cacheBadge.textContent = '✗ не кэшируется';
+  }else{
+    cacheStatus.textContent = 'HIT — префикс из кэша: дешевле и быстрее TTFT';
+    cacheStatus.className = 'cachestatus ok';
+    cacheBadge.textContent = '✓ кэшируется';
+  }
+});
+
+/* ================= ЛАБОРАТОРИЯ СЭМПЛИРОВАНИЯ ================= */
+var TOKENS = ['кот','пёс','дом','мир','был'];
+var LOGITS = [2.0, 1.5, 1.0, 0.5, 0.0];
+var TCOLORS = ['var(--vio)','var(--cyn)','var(--lim)','var(--amb)','var(--mag)'];
+var labT = $('labT'), labP = $('labP');
+var kVal = 5, counts = [0,0,0,0,0];
+var rows = Array.prototype.slice.call(document.querySelectorAll('#labBars .lrow'));
+var strip = $('sampleStrip'), labLive = $('labLive');
+var effProbs = [0.2,0.2,0.2,0.2,0.2];
+
+function softmax(T){
+  var z = LOGITS.map(function(v){ return v/T; });
+  var m = Math.max.apply(null, z);
+  var e = z.map(function(v){ return Math.exp(v-m); });
+  var s = e.reduce(function(a,b){ return a+b; }, 0);
+  return e.map(function(v){ return v/s; });
+}
+function fmtPct(x){
+  var v = x*100;
+  if(v <= 0) return '0%';
+  if(v < 0.01) return '<0.01%';
+  if(v < 1) return v.toFixed(2)+'%';
+  return v.toFixed(1)+'%';
+}
+function labRender(){
+  var T = +labT.value, p = +labP.value;
+  var probs = softmax(T);
+  var order = [0,1,2,3,4].sort(function(a,b){ return probs[b]-probs[a]; });
+  var keepK = order.slice(0, kVal);
+  var keep = [], cum = 0;
+  for(var i=0;i<keepK.length;i++){
+    keep.push(keepK[i]); cum += probs[keepK[i]];
+    if(cum >= p - 1e-12) break;
+  }
+  var keepSet = {}; keep.forEach(function(i){ keepSet[i]=true; });
+  var sum = keep.reduce(function(a,i){ return a+probs[i]; }, 0);
+  effProbs = probs.map(function(v,i){ return keepSet[i] ? v/sum : 0; });
+  for(var j=0;j<5;j++){
+    var row = rows[j], cut = !keepSet[j];
+    row.classList.toggle('cut', cut);
+    row.querySelector('.lfill').style.width = (effProbs[j]*100)+'%';
+    row.querySelector('.lghost').style.width = (cut ? probs[j]*100 : 0)+'%';
+    row.querySelector('.lpct').textContent = fmtPct(effProbs[j]);
+    row.querySelector('.lraw').textContent = 'p₀ '+fmtPct(probs[j]);
+    row.querySelector('.lcount').textContent = '×'+counts[j];
+  }
+  $('labTVal').textContent = T.toFixed(2);
+  $('labKVal').textContent = kVal;
+  $('labKHint').textContent = kVal===5 ? 'все' : 'лучших '+kVal;
+  $('labPVal').textContent = p.toFixed(2) + (p>=1 ? ' · выкл' : '');
+  $('kMinus').disabled = kVal<=1; $('kPlus').disabled = kVal>=5;
+  $('labInfo').innerHTML = 'T=<b>'+T.toFixed(2)+'</b> · в наборе <b>'+keep.length+'/5</b> токенов · отсечено <b>'+fmtPct(1-sum)+'</b> вероятностной массы' + (keep.length<5 ? ' · выжившие перенормированы до 100%' : '');
+  paintRange(labT, 'var(--mag)');
+  paintRange(labP, 'var(--cyn)');
+}
+function drawOnce(){
+  var r = Math.random(), acc = 0, idx = 4;
+  for(var i=0;i<5;i++){ acc += effProbs[i]; if(r < acc){ idx = i; break; } }
+  counts[idx]++;
+  var chip = document.createElement('span');
+  chip.className = 'schip'; chip.style.setProperty('--c', TCOLORS[idx]);
+  chip.textContent = TOKENS[idx];
+  strip.appendChild(chip);
+  while(strip.children.length > 28) strip.removeChild(strip.firstChild);
+  return idx;
+}
+function announce(idx){ labLive.textContent = 'Выпал токен «'+TOKENS[idx]+'»'; }
+labT.addEventListener('input', labRender);
+labP.addEventListener('input', labRender);
+$('kMinus').addEventListener('click', function(){ if(kVal>1){ kVal--; labRender(); } });
+$('kPlus').addEventListener('click', function(){ if(kVal<5){ kVal++; labRender(); } });
+$('sampleBtn').addEventListener('click', function(){ announce(drawOnce()); labRender(); });
+$('sample20').addEventListener('click', function(){ var last; for(var i=0;i<20;i++) last = drawOnce(); announce(last); labRender(); });
+function clearSamples(){
+  counts = [0,0,0,0,0];
+  strip.innerHTML = '';
+  labRender();
+}
+$('clearSamples').addEventListener('click', clearSamples);
+$('resetLab').addEventListener('click', function(){
+  labT.value = 1; labP.value = 1; kVal = 5;
+  clearSamples();
+});
+document.querySelectorAll('.presets .chipbtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    labT.value = btn.getAttribute('data-t');
+    labP.value = 1; kVal = 5;
+    labRender();
+  });
+});
+labRender();
+
+/* ================= СТРИМИНГ-ДЕМО ================= */
+var TTFT = 5.14, DUR = 8.16;
+var CHUNKS = ['Watermark',' — порог',' опоздания',' событий:',' Spark',' принимает',' данные',' с задержкой',' до порога,',' затем',' закрывает',' окно',' и очищает',' состояние.'];
+var FULL = CHUNKS.join('');
+var nsLane=$('nsLane'), stLane=$('stLane'), nsBody=$('nsBody'), stBody=$('stBody');
+var nsFill=$('nsFill'), stFill=$('stFill'), nsClock=$('nsClock'), stClock=$('stClock');
+var nsTotal=$('nsTotal'), stTtft=$('stTtft'), stTotal=$('stTotal');
+var mTtft=$('mTtft'), mEnd=$('mEnd'), playBtn=$('playBtn');
+var SKEL = '<div class="skel"><i></i><i></i><i></i></div>';
+var stText = null, stCaret = null;
+var raf = null, t0 = 0, curT = 0, speed = 1, running = false;
+
+function streamReset(){
+  if(raf){ cancelAnimationFrame(raf); raf = null; }
+  running = false; curT = 0;
+  nsLane.className = 'lane wait'; stLane.className = 'lane wait';
+  nsBody.innerHTML = SKEL; stBody.innerHTML = SKEL;
+  stText = null; stCaret = null;
+  nsFill.style.width = '0%'; stFill.style.width = '0%';
+  nsClock.textContent = '0.00 с'; stClock.textContent = '0.00 с';
+  nsTotal.classList.remove('show'); stTtft.classList.remove('show'); stTotal.classList.remove('show');
+  mTtft.classList.remove('passed'); mEnd.classList.remove('passed');
+}
+function streamFrame(now){
+  curT = (now - t0)/1000 * speed;
+  var t = Math.min(curT, DUR);
+  var pct = (t/DUR*100)+'%';
+  nsFill.style.width = pct; stFill.style.width = pct;
+  nsClock.textContent = t.toFixed(2)+' с'; stClock.textContent = t.toFixed(2)+' с';
+  if(t >= TTFT){
+    mTtft.classList.add('passed');
+    if(!stText){
+      stBody.innerHTML = '';
+      stText = document.createElement('span');
+      stCaret = document.createElement('span'); stCaret.className = 'caret';
+      stBody.appendChild(stText); stBody.appendChild(stCaret);
+      stLane.className = 'lane go';
+      stTtft.classList.add('show');
+    }
+    var n = Math.min(CHUNKS.length, Math.ceil((t-TTFT)/(DUR-TTFT)*CHUNKS.length));
+    stText.textContent = CHUNKS.slice(0, n).join('');
+  }
+  if(t >= DUR){
+    running = false; raf = null;
+    nsBody.textContent = FULL;
+    nsLane.className = 'lane done'; stLane.className = 'lane done';
+    if(stCaret) stCaret.style.display = 'none';
+    if(stText) stText.textContent = FULL;
+    nsTotal.classList.add('show'); stTotal.classList.add('show');
+    mEnd.classList.add('passed');
+    playBtn.innerHTML = '↻ Ещё раз';
+    return;
+  }
+  raf = requestAnimationFrame(streamFrame);
+}
+playBtn.addEventListener('click', function(){
+  streamReset();
+  running = true;
+  t0 = performance.now();
+  playBtn.innerHTML = '↻ Заново';
+  raf = requestAnimationFrame(streamFrame);
+});
+document.querySelectorAll('.spd').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var s = +btn.getAttribute('data-spd');
+    if(s === speed) return;
+    if(running){ t0 = performance.now() - curT*1000/s; }
+    speed = s;
+    document.querySelectorAll('.spd').forEach(function(b){ b.classList.toggle('on', b===btn); });
+  });
+});
+streamReset();
+
+/* ================= НАВЕРХ ================= */
+$('toTop').addEventListener('click', function(){
+  window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+});
+})();
+</script>
+</body>
+</html>

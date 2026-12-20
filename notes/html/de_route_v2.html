@@ -3,521 +3,1640 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Куда расти дата-инженеру в эпоху AI</title>
+<meta name="theme-color" id="metaTheme" content="#070b15">
+<meta name="description" content="T-shaped инженер данных: широкая горизонталь платформы, две глубокие вертикали — стриминг и данные для AI. Карьерная стратегия 2026.">
+<title>T-shaped инженер данных — стратегия 2026</title>
+<script>
+(function(){try{var t=localStorage.getItem('tde-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}document.documentElement.classList.add('js');})();
+</script>
 <style>
-:root {
-  --radius: 14px;
-  --maxw: 860px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+/* ============ ПАЛИТРА ============ */
+:root{
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
-[data-theme="dark"] {
-  --bg: #0d1117;
-  --bg-soft: #11161d;
-  --bg-card: #151b24;
-  --bg-card-2: #1a2230;
-  --border: #242d3a;
-  --text: #e6e9ef;
-  --text-soft: #a8b3c2;
-  --text-faint: #7a8698;
-  --accent: #6ea8fe;
-  --accent-soft: rgba(110,168,254,.12);
-  --accent-2: #7ee0b8;
-  --accent-2-soft: rgba(126,224,184,.10);
-  --warn: #ffb454;
-  --warn-soft: rgba(255,180,84,.10);
-  --danger: #ff7b72;
-  --danger-soft: rgba(255,123,114,.09);
-  --shadow: 0 8px 24px rgba(0,0,0,.35);
+html[data-theme="dark"]{
+  --bg0:#070b15; --bg1:#0c1322; --bg2:#121b30; --bg3:#182339;
+  --line:rgba(146,166,205,.16); --line2:rgba(146,166,205,.28);
+  --ink:#e9eef8; --dim:#a3b0c6; --faint:#67768f;
+  --stream:#22d3ee; --stream-ink:#7ceefc;
+  --ai:#e879f9; --ai-ink:#f2b3fc;
+  --deep:#f87171; --deep-ink:#fca5a5;
+  --work:#fb923c; --work-ink:#fdba74;
+  --surf:#facc15; --surf-ink:#fde047;
+  --freeze:#8b98ad; --freeze-ink:#aab6c9;
+  --ok:#34d399; --ok-ink:#6ee7b7;
+  --info:#60a5fa; --info-ink:#93c5fd;
+  --vio:#a78bfa; --vio-ink:#c4b5fd;
+  --amber:#fbbf24; --amber-ink:#fcd34d;
+  --node-bg:#0e1626;
+  --header-bg:rgba(7,11,21,.82);
+  --gridline:rgba(146,166,205,.055);
+  --aurora-op:.6; --grain-op:.05;
+  --thumb:#2b4a66; --thumb-h:#3d6a8f;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  color-scheme:dark;
 }
-[data-theme="light"] {
-  --bg: #f6f7f9;
-  --bg-soft: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-2: #f0f3f7;
-  --border: #dfe3ea;
-  --text: #1c2430;
-  --text-soft: #4a5568;
-  --text-faint: #7a8698;
-  --accent: #1f5fd6;
-  --accent-soft: rgba(31,95,214,.08);
-  --accent-2: #0d8a5f;
-  --accent-2-soft: rgba(13,138,95,.08);
-  --warn: #b06a00;
-  --warn-soft: rgba(214,140,0,.08);
-  --danger: #c0392b;
-  --danger-soft: rgba(192,57,43,.07);
-  --shadow: 0 8px 24px rgba(20,30,50,.08);
+html[data-theme="light"]{
+  --bg0:#eef1f7; --bg1:#ffffff; --bg2:#f4f6fb; --bg3:#e9edf5;
+  --line:rgba(22,38,74,.14); --line2:rgba(22,38,74,.26);
+  --ink:#0e1726; --dim:#3f4c63; --faint:#75839c;
+  --stream:#0891b2; --stream-ink:#0e7490;
+  --ai:#c026d3; --ai-ink:#a21caf;
+  --deep:#dc2626; --deep-ink:#b91c1c;
+  --work:#ea580c; --work-ink:#c2410c;
+  --surf:#ca8a04; --surf-ink:#854d0e;
+  --freeze:#64748b; --freeze-ink:#475569;
+  --ok:#059669; --ok-ink:#047857;
+  --info:#2563eb; --info-ink:#1d4ed8;
+  --vio:#7c3aed; --vio-ink:#6d28d9;
+  --amber:#d97706; --amber-ink:#b45309;
+  --node-bg:#ffffff;
+  --header-bg:rgba(255,255,255,.86);
+  --gridline:rgba(22,38,74,.05);
+  --aurora-op:.4; --grain-op:.035;
+  --thumb:#b3c2d8; --thumb-h:#8fa5c2;
+  --shadow:0 14px 40px rgba(30,45,80,.12);
+  color-scheme:light;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  line-height: 1.65;
-  font-size: 16.5px;
-  -webkit-font-smoothing: antialiased;
-  transition: background .25s ease, color .25s ease;
-}
-a { color: var(--accent); }
+/* хью-классы: всё наследует --h / --hi */
+.h-stream{--h:var(--stream);--hi:var(--stream-ink)}
+.h-ai{--h:var(--ai);--hi:var(--ai-ink)}
+.h-deep{--h:var(--deep);--hi:var(--deep-ink)}
+.h-work{--h:var(--work);--hi:var(--work-ink)}
+.h-surf{--h:var(--surf);--hi:var(--surf-ink)}
+.h-freeze{--h:var(--freeze);--hi:var(--freeze-ink)}
+.h-ok{--h:var(--ok);--hi:var(--ok-ink)}
+.h-info{--h:var(--info);--hi:var(--info-ink)}
+.h-vio{--h:var(--vio);--hi:var(--vio-ink)}
+.h-amber{--h:var(--amber);--hi:var(--amber-ink)}
 
-/* ---------- header ---------- */
-.topbar {
-  position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
+/* ============ БАЗА ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans); background:var(--bg0); color:var(--ink);
+  font-size:16.5px; line-height:1.65; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
-.topbar-inner {
-  max-width: var(--maxw); margin: 0 auto; padding: 14px 24px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-}
-.brand { font-weight: 700; font-size: 15px; letter-spacing: .2px; }
-.brand span { color: var(--accent); }
-#themeToggle {
-  cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-family: var(--font);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex; align-items: center; gap: 8px;
-  transition: border-color .2s, transform .15s;
-}
-#themeToggle:hover { border-color: var(--accent); }
-#themeToggle:active { transform: scale(.96); }
-#themeToggle .icon { font-size: 15px; }
+::selection{background:color-mix(in srgb,var(--stream) 35%,transparent);color:var(--ink)}
+:focus-visible{outline:2px solid var(--stream);outline-offset:2px;border-radius:4px}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+code,.mono{font-family:var(--mono)}
+b,strong{font-weight:700}
+img,svg{display:block;max-width:100%}
+a{color:var(--stream-ink)}
 
-/* ---------- layout ---------- */
-.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px 90px; }
+/* скроллбары в палитре проекта */
+html{scrollbar-width:thin;scrollbar-color:var(--thumb) var(--bg0)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg0)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--thumb),color-mix(in srgb,var(--thumb) 60%,var(--ai)));border-radius:8px;border:2.5px solid var(--bg0)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--thumb-h),color-mix(in srgb,var(--thumb-h) 60%,var(--ai)))}
+::-webkit-scrollbar-corner{background:var(--bg0)}
 
-.hero { padding: 64px 0 20px; }
-.kicker {
-  display: inline-block; font-size: 12.5px; font-weight: 700;
-  letter-spacing: 1.4px; text-transform: uppercase;
-  color: var(--accent); background: var(--accent-soft);
-  padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+/* плавная смена темы */
+html.theming,html.theming *,html.theming *::before,html.theming *::after{
+  transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease,box-shadow .45s ease,opacity .45s ease !important;
 }
-h1 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.2; margin: 0 0 16px; letter-spacing: -.5px; }
-.subtitle { color: var(--text-soft); font-size: 17.5px; max-width: 640px; margin: 0 0 30px; }
 
-section { margin-top: 58px; }
-.sec-label {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
-}
-.sec-num {
-  font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent);
-  background: var(--accent-soft); border-radius: 8px; padding: 3px 9px;
-}
-h2 { font-size: clamp(21px, 3vw, 26px); margin: 0; letter-spacing: -.3px; }
-.sec-desc { color: var(--text-faint); font-size: 14.5px; margin: 6px 0 22px; }
+/* ============ ФОНОВЫЕ СЛОИ ============ */
+.bg-aurora{position:fixed;inset:0;z-index:-3;pointer-events:none;opacity:var(--aurora-op);overflow:hidden}
+.bg-aurora::before,.bg-aurora::after{content:"";position:absolute;width:62vmax;height:62vmax;border-radius:50%}
+.bg-aurora::before{top:-24vmax;left:-16vmax;background:radial-gradient(circle,rgba(34,211,238,.17) 0%,rgba(96,165,250,.08) 42%,transparent 68%);animation:drift1 34s ease-in-out infinite alternate}
+.bg-aurora::after{bottom:-26vmax;right:-18vmax;background:radial-gradient(circle,rgba(232,121,249,.15) 0%,rgba(167,139,250,.07) 45%,transparent 70%);animation:drift2 41s ease-in-out infinite alternate}
+.bg-glow{position:fixed;z-index:-3;left:30%;top:52%;width:44vmax;height:44vmax;border-radius:50%;pointer-events:none;opacity:var(--aurora-op);background:radial-gradient(circle,rgba(52,211,153,.08) 0%,transparent 62%);animation:drift1 47s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-8vmax,-6vmax) scale(.96)}}
+.bg-grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:var(--grain-op);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");}
 
-/* ---------- cards & lists ---------- */
-.cards { display: grid; gap: 12px; }
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
+/* ============ ШАПКА ============ */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:50;height:60px;
+  display:flex;align-items:center;gap:16px;padding:0 clamp(14px,3vw,30px);
+  background:var(--header-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
 }
-.card h3 { margin: 0 0 6px; font-size: 16px; }
-.card p { margin: 0; color: var(--text-soft); font-size: 15px; }
-.card p strong, .card li strong { color: var(--text); }
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+.brand-mark{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--stream) 26%,var(--bg2)),color-mix(in srgb,var(--ai) 26%,var(--bg2)));
+  border:1px solid var(--line2);box-shadow:0 0 18px color-mix(in srgb,var(--stream) 22%,transparent)}
+.brand-sub{color:var(--faint);font-weight:500}
+.sec-ind{display:flex;align-items:center;gap:8px;margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--dim);
+  letter-spacing:.06em;text-transform:uppercase;min-width:0}
+.sec-ind span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.sec-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--stream);box-shadow:0 0 8px currentColor;transition:background .4s}
+#themeBtn{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);font-size:13px;font-weight:600;transition:border-color .2s,box-shadow .2s,transform .15s}
+#themeBtn:hover{border-color:var(--stream);box-shadow:0 0 14px color-mix(in srgb,var(--stream) 25%,transparent);transform:translateY(-1px)}
+#themeBtn svg{width:16px;height:16px;color:var(--amber)}
+#progress{position:absolute;left:0;bottom:-1px;height:2.5px;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--stream),var(--info),var(--ai));box-shadow:0 0 10px color-mix(in srgb,var(--ai) 50%,transparent)}
 
-.shift-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.shift-list li {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px 18px 14px 46px; position: relative;
-  color: var(--text-soft); font-size: 15px; box-shadow: var(--shadow);
-}
-.shift-list li::before {
-  content: "→"; position: absolute; left: 17px; top: 13px;
-  color: var(--accent); font-weight: 700;
-}
-.shift-list li strong { color: var(--text); }
+/* ============ КОМПОНОВКА ============ */
+main{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,30px)}
+section{padding:88px 0 12px;scroll-margin-top:76px;position:relative}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;position:relative}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--hi);letter-spacing:.14em;
+  padding:4px 10px;border:1px solid color-mix(in srgb,var(--h) 40%,transparent);border-radius:8px;
+  background:color-mix(in srgb,var(--h) 9%,transparent)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--hi);margin-bottom:10px}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(25px,3.3vw,38px);line-height:1.15;letter-spacing:-.022em;font-weight:800}
+h3{font-size:19px;font-weight:750;letter-spacing:-.01em}
+.lead{color:var(--dim);font-size:17px;max-width:860px;margin-top:14px}
+.lead b{color:var(--ink)}
+p{max-width:860px}
+.grad-text{background:linear-gradient(92deg,var(--stream) 10%,var(--info) 48%,var(--ai) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+sup.cite{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--hi,var(--info-ink));cursor:help;
+  border:1px solid color-mix(in srgb,var(--info) 35%,transparent);border-radius:6px;padding:1px 4px;margin-left:3px;
+  background:color-mix(in srgb,var(--info) 10%,transparent);vertical-align:super;line-height:1}
 
-.conclusion {
-  margin-top: 16px; border-left: 3px solid var(--accent);
-  background: var(--accent-soft); border-radius: 0 var(--radius) var(--radius) 0;
-  padding: 14px 18px; font-size: 15px; color: var(--text);
-}
-.conclusion b { color: var(--accent); }
+.card{background:var(--bg1);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.grid-bg{background-image:linear-gradient(var(--gridline) 1px,transparent 1px),linear-gradient(90deg,var(--gridline) 1px,transparent 1px);background-size:28px 28px}
+.fig-card{padding:clamp(14px,2.4vw,26px);position:relative;overflow:hidden}
+.fig-cap{font-size:13.5px;color:var(--dim);margin-top:14px;line-height:1.55}
+.fig-cap b{color:var(--ink)}
+.scroll-hint{display:none;font-family:var(--mono);font-size:11px;color:var(--hi,var(--stream-ink));margin-top:8px;letter-spacing:.05em}
 
-/* ---------- table ---------- */
-.table-scroll { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
-table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 14.5px; }
-th, td { text-align: left; padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--border); }
-tr:last-child td { border-bottom: none; }
-th {
-  background: var(--bg-card-2); font-size: 12.5px; text-transform: uppercase;
-  letter-spacing: .8px; color: var(--text-faint); white-space: nowrap;
-}
-td { color: var(--text-soft); }
-td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
-.pill {
-  display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px;
-}
-.pill.good { color: var(--accent-2); background: var(--accent-2-soft); }
-.pill.hot { color: var(--accent); background: var(--accent-soft); }
-.pill.risk { color: var(--warn); background: var(--warn-soft); }
+.banner{border-radius:16px;padding:20px 24px;border:1px solid color-mix(in srgb,var(--h) 35%,transparent);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--h) 10%,var(--bg1)),var(--bg1) 65%);position:relative;overflow:hidden}
+.banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--h),color-mix(in srgb,var(--h) 30%,transparent))}
+.banner .b-t{font-weight:750;font-size:16.5px;margin-bottom:4px}
+.banner p{color:var(--dim);font-size:14.5px}
+.banner p b{color:var(--ink)}
 
-.callout {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--bg-card); padding: 18px 20px; margin-top: 16px;
-  box-shadow: var(--shadow);
-}
-.callout.rec { border-left: 3px solid var(--accent-2); }
-.callout.warn { border-left: 3px solid var(--warn); }
-.callout .tag {
-  display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; margin-bottom: 8px; padding: 3px 10px; border-radius: 6px;
-}
-.callout.rec .tag { color: var(--accent-2); background: var(--accent-2-soft); }
-.callout.warn .tag { color: var(--warn); background: var(--warn-soft); }
-.callout p { margin: 0 0 8px; font-size: 15px; color: var(--text-soft); }
-.callout p:last-child { margin-bottom: 0; }
-.callout p strong { color: var(--text); }
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;
+  border:1px solid color-mix(in srgb,var(--h,var(--info)) 38%,transparent);
+  background:color-mix(in srgb,var(--h,var(--info)) 10%,transparent);color:var(--hi,var(--info-ink));line-height:1.35}
+.chip .cdot{width:7px;height:7px;border-radius:50%;background:var(--h,var(--info));flex:none;box-shadow:0 0 7px var(--h,var(--info))}
+.tag{display:inline-block;font-family:var(--mono);font-size:12px;padding:3.5px 9px;border-radius:7px;margin:2.5px 3px 2.5px 0;
+  border:1px solid var(--line);background:var(--bg2);color:var(--dim);line-height:1.4}
+.tag b{color:var(--ink);font-weight:700}
+.tag.hot{border-color:color-mix(in srgb,var(--h) 45%,transparent);background:color-mix(in srgb,var(--h) 10%,transparent);color:var(--hi)}
+.tag.hot b{color:var(--hi)}
 
-/* ---------- deep / shallow ---------- */
-.two-col { display: grid; gap: 16px; }
-@media (min-width: 760px) { .two-col { grid-template-columns: 1fr 1fr; } }
-.col-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
-.col-title .emoji { font-size: 17px; }
-ul.tight { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-soft); font-size: 14.5px; }
-ul.tight li strong { color: var(--text); }
-ul.tight li::marker { color: var(--accent); }
-ul.tight.green li::marker { color: var(--accent-2); }
+/* появление при скролле */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv-group>*{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.js .rv-group.in>*{opacity:1;transform:none}
+.js .rv-group.in>*:nth-child(1){transition-delay:.05s}.js .rv-group.in>*:nth-child(2){transition-delay:.12s}
+.js .rv-group.in>*:nth-child(3){transition-delay:.19s}.js .rv-group.in>*:nth-child(4){transition-delay:.26s}
+.js .rv-group.in>*:nth-child(5){transition-delay:.33s}.js .rv-group.in>*:nth-child(6){transition-delay:.4s}
+.js .rv-group.in>*:nth-child(7){transition-delay:.47s}.js .rv-group.in>*:nth-child(8){transition-delay:.54s}
 
-.deep-table td:first-child { white-space: normal; }
+/* ============ HERO ============ */
+#s0{padding-top:118px}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(18px,3vw,36px);align-items:stretch;margin-bottom:26px}
+.hero-left{display:flex;flex-direction:column;gap:18px}
+.pos-quote{border:1.5px solid transparent;border-radius:16px;padding:18px 22px;
+  background:linear-gradient(var(--bg1),var(--bg1)) padding-box,linear-gradient(100deg,var(--stream),var(--info),var(--ai)) border-box;
+  box-shadow:0 0 34px color-mix(in srgb,var(--stream) 14%,transparent)}
+.pos-quote .pq-l{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.pos-quote .pq-t{font-size:clamp(17px,2vw,20.5px);font-weight:750;line-height:1.45;letter-spacing:-.01em}
+.hero-desc{color:var(--dim);font-size:16px}
+.hero-desc b{color:var(--ink)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:9px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:auto;padding-top:6px}
+.hero-meta span{display:flex;align-items:center;gap:6px}
+.hero-meta i{width:5px;height:5px;border-radius:50%;background:var(--stream);font-style:normal}
+.venn-card{display:flex;flex-direction:column;justify-content:center;padding:20px 18px}
+.venn-card h3{font-size:15.5px;margin-bottom:2px;text-align:center}
+.venn-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:center;margin-bottom:8px}
 
-/* ---------- roadmap ---------- */
-.budget {
-  text-align: center; color: var(--text-faint); font-size: 14.5px; margin-bottom: 26px;
-}
-.budget code, code {
-  font-family: var(--mono); font-size: .9em;
-  background: var(--bg-card-2); border: 1px solid var(--border);
-  border-radius: 6px; padding: 1px 6px; color: var(--accent);
-}
-.phases { display: grid; gap: 16px; }
-.phase {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
-}
-.phase-head {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  padding: 16px 20px; background: var(--bg-card-2); border-bottom: 1px solid var(--border);
-}
-.phase-badge {
-  font-family: var(--mono); font-size: 12px; font-weight: 700;
-  color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 4px 10px;
-}
-.phase-title { font-weight: 700; font-size: 16px; flex: 1; }
-.phase-time { font-size: 13px; color: var(--text-faint); font-family: var(--mono); }
-.phase-body { padding: 16px 20px; }
-.phase-body ul { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--text-soft); font-size: 14.5px; }
-.phase-body li strong { color: var(--text); }
-.phase-body li::marker { color: var(--accent); }
-.checkpoint {
-  margin-top: 14px; display: flex; gap: 10px; align-items: flex-start;
-  background: var(--accent-2-soft); border-radius: 10px; padding: 10px 14px;
-  font-size: 14px; color: var(--text);
-}
-.checkpoint .ck { color: var(--accent-2); font-weight: 700; flex-shrink: 0; }
+/* SVG-типографика */
+svg text{font-family:var(--sans)}
+svg .mono-t{font-family:var(--mono)}
+.t-chip{fill:var(--bg3);stroke:var(--line2)}
+.t-chip-t{fill:var(--dim);font-size:12px;font-family:var(--mono);font-weight:600}
+.t-lab{fill:var(--faint);font-size:11px;font-family:var(--mono);letter-spacing:.16em}
+.t-tick{fill:var(--dim);font-size:10px;font-family:var(--mono)}
+.t-cap{font-size:12.5px;font-weight:750}
+.t-node{cursor:pointer}
+.t-node rect{transition:filter .2s,opacity .2s}
+.t-node:hover .pill,.t-node:focus-visible .pill{filter:brightness(1.25)}
+.flow-dot{filter:drop-shadow(0 0 4px currentColor)}
+.pulse-lens{animation:lensPulse 4.5s ease-in-out infinite}
+@keyframes lensPulse{0%,100%{opacity:.32}50%{opacity:.6}}
 
-/* ---------- anti-patterns ---------- */
-.anti { counter-reset: anti; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.anti li {
-  counter-increment: anti; position: relative;
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px 18px 14px 58px;
-  color: var(--text-soft); font-size: 15px; box-shadow: var(--shadow);
-}
-.anti li::before {
-  content: counter(anti); position: absolute; left: 16px; top: 13px;
-  width: 26px; height: 26px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--danger-soft); color: var(--danger);
-  font-weight: 800; font-size: 13.5px; font-family: var(--mono);
-}
-.anti li strong { color: var(--text); }
+/* ============ СЕКЦИЯ 01 ============ */
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.profile-card{padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.profile-card svg{margin:2px auto 4px}
+.profile-card .pc-t{font-weight:750;font-size:16px;text-align:center}
+.profile-card .pc-v{font-size:13.5px;color:var(--dim);text-align:center;line-height:1.5}
+.profile-card.win{border-color:color-mix(in srgb,var(--ok) 45%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--ok) 12%,transparent)}
+.profile-card.lose{border-color:color-mix(in srgb,var(--deep) 35%,transparent)}
+.pc-badge{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.steps-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.step-item{padding:16px 18px;border-radius:14px;background:var(--bg1);border:1px solid var(--line);position:relative}
+.step-item .si-n{font-family:var(--mono);font-size:26px;font-weight:800;color:color-mix(in srgb,var(--h,var(--info)) 55%,transparent);line-height:1}
+.step-item .si-t{font-weight:700;font-size:15px;margin:8px 0 4px}
+.step-item .si-d{font-size:13px;color:var(--dim);line-height:1.5}
+.step-item.hot-step{border-color:color-mix(in srgb,var(--deep) 40%,transparent);background:linear-gradient(140deg,color-mix(in srgb,var(--deep) 7%,var(--bg1)),var(--bg1))}
 
-/* ---------- final ---------- */
-.final {
-  margin-top: 64px; text-align: center;
-  background: linear-gradient(135deg, var(--accent-soft), transparent 60%);
-  border: 1px solid var(--border); border-radius: 20px;
-  padding: 34px 28px;
+/* ============ СЕКЦИЯ 02: ГИГАНТЫ ============ */
+.co-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:24px 0}
+.co-card{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.co-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.co-head h3{font-size:17px}
+.co-kind{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--hi);
+  padding:3px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--h) 40%,transparent);background:color-mix(in srgb,var(--h) 9%,transparent)}
+.co-stats{display:flex;gap:8px;flex-wrap:wrap}
+.co-stat{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ok-ink);padding:3px 9px;border-radius:7px;
+  background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 32%,transparent)}
+.stk-list{display:flex;flex-wrap:wrap;gap:6px}
+.stk{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--dim);line-height:1.4}
+.stk.y-have{border-color:color-mix(in srgb,var(--ok) 38%,transparent);color:var(--ok-ink);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.stk.y-gap{border-color:color-mix(in srgb,var(--deep) 42%,transparent);color:var(--deep-ink);background:color-mix(in srgb,var(--deep) 8%,transparent)}
+.stk.y-part{border-color:color-mix(in srgb,var(--work) 42%,transparent);color:var(--work-ink);background:color-mix(in srgb,var(--work) 8%,transparent)}
+.co-note{font-size:13px;color:var(--dim);line-height:1.5}
+.co-verdict{margin-top:auto;padding:11px 14px;border-radius:11px;font-size:13.5px;line-height:1.5;
+  border:1px solid color-mix(in srgb,var(--h) 30%,transparent);background:color-mix(in srgb,var(--h) 7%,transparent);color:var(--dim)}
+.co-verdict b{color:var(--hi)}
+
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--bg1)}
+table.core{border-collapse:collapse;width:100%;min-width:780px;font-size:13.5px}
+table.core th,table.core td{padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)}
+table.core thead th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  background:var(--bg2);position:sticky;top:0;white-space:nowrap}
+table.core th.tech,table.core td.tech{text-align:left;font-weight:650;min-width:210px}
+table.core td.tech .sub-note{display:block;font-size:11px;color:var(--deep-ink);font-weight:600;font-family:var(--mono)}
+table.core tbody tr{transition:opacity .3s,background .15s}
+table.core tbody tr:hover{background:color-mix(in srgb,var(--info) 6%,transparent)}
+table.core tbody tr.faded{opacity:.22}
+table.core td.colhl{background:color-mix(in srgb,var(--info) 7%,transparent)}
+table.core tr:last-child td{border-bottom:none}
+.dotreq{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--info);box-shadow:0 0 8px color-mix(in srgb,var(--info) 60%,transparent)}
+.dashno{color:var(--faint);opacity:.55}
+.you-chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;font-family:var(--mono)}
+.you-have{color:var(--ok-ink);background:color-mix(in srgb,var(--ok) 11%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.you-gap{color:var(--deep-ink);background:color-mix(in srgb,var(--deep) 11%,transparent);border:1px solid color-mix(in srgb,var(--deep) 40%,transparent)}
+.you-part,.you-work{color:var(--work-ink);background:color-mix(in srgb,var(--work) 11%,transparent);border:1px solid color-mix(in srgb,var(--work) 38%,transparent)}
+.legend-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:16px 0 12px}
+.lg-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:650;
+  border:1px solid var(--line2);background:var(--bg1);color:var(--dim);transition:all .2s}
+.lg-btn:hover{border-color:var(--h,var(--info));color:var(--ink)}
+.lg-btn[aria-pressed="true"]{border-color:var(--h,var(--info));color:var(--hi,var(--info-ink));
+  background:color-mix(in srgb,var(--h,var(--info)) 12%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--h,var(--info)) 22%,transparent)}
+.lg-btn .lg-n{font-family:var(--mono);font-size:11px;opacity:.75}
+.tbl-note{font-size:12.5px;color:var(--faint);margin-top:10px}
+.lock-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.lock-chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;padding:6px 12px;border-radius:9px;
+  border:1px dashed color-mix(in srgb,var(--freeze) 55%,transparent);color:var(--freeze-ink);background:color-mix(in srgb,var(--freeze) 7%,transparent)}
+.lock-chip svg{width:13px;height:13px;flex:none}
+
+/* ============ СЕКЦИЯ 03: МАТРИЦА ============ */
+.lane{margin:26px 0}
+.lane-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.lane-dot{width:13px;height:13px;border-radius:50%;background:var(--h);box-shadow:0 0 12px var(--h);flex:none}
+.lane-head h3{font-size:18.5px}
+.lane-head .lane-tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--hi);
+  padding:3px 9px;border-radius:6px;border:1px solid color-mix(in srgb,var(--h) 40%,transparent);background:color-mix(in srgb,var(--h) 8%,transparent)}
+.deep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.pr-card{padding:20px 22px;display:flex;flex-direction:column;gap:13px;border-top:3px solid color-mix(in srgb,var(--accent,var(--h)) 70%,transparent);scroll-margin-top:84px}
+.pr-head{display:flex;align-items:center;gap:12px}
+.pr-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--accent,var(--h));
+  background:color-mix(in srgb,var(--accent,var(--h)) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent,var(--h)) 38%,transparent)}
+.pr-ic svg{width:20px;height:20px}
+.pr-head h4{font-size:16.5px;font-weight:750;line-height:1.25}
+.pr-head .pr-sub{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.gauge{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.gauge .g-l{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em}
+.pr-items{display:flex;flex-wrap:wrap}
+.pr-why{font-size:13px;line-height:1.55;color:var(--dim);padding:11px 14px;border-radius:11px;margin-top:auto;
+  background:color-mix(in srgb,var(--h) 7%,transparent);border:1px solid color-mix(in srgb,var(--h) 26%,transparent)}
+.pr-why b{color:var(--hi)}
+.pr-why .why-l{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:3px}
+.frozen .tag{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--deep) 60%,transparent);text-decoration-thickness:1.5px;opacity:.8}
+.frozen .tag.keep{text-decoration:none;opacity:1;border-color:color-mix(in srgb,var(--work) 40%,transparent);color:var(--work-ink)}
+
+/* ============ СЕКЦИЯ 04: ПОЛИГОН ============ */
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px;margin-top:24px;align-items:start}
+.lab-left{position:sticky;top:76px}
+.lab-fig{padding:16px 14px 10px}
+.lab-svg-wrap{overflow-x:auto;border-radius:12px}
+#labSvg{min-width:920px;width:100%;height:auto}
+#labSvg .edge{fill:none;stroke:var(--h);stroke-width:1.7;opacity:.85;transition:opacity .3s}
+#labSvg .edge.query{stroke-dasharray:6 5;opacity:.6;stroke-width:1.5}
+#labSvg .edge.rail{stroke-dasharray:2 5;opacity:.45;stroke-width:1.2}
+#labSvg .edge.off{opacity:.07}
+#labSvg .edge.dim{opacity:.22}
+#labSvg .edge.hl{opacity:1;stroke-width:2.4}
+#labSvg .node{cursor:pointer}
+#labSvg .node rect{fill:var(--node-bg);stroke:color-mix(in srgb,var(--h) 50%,var(--line));stroke-width:1.4;transition:stroke .2s,filter .2s}
+#labSvg .node .ic{color:var(--h)}
+#labSvg .node .nt{fill:var(--ink);font-size:12.5px;font-weight:700}
+#labSvg .node .ns{fill:var(--dim);font-size:9.5px;font-family:var(--mono)}
+#labSvg .node:hover rect,#labSvg .node:focus-visible rect{stroke:var(--h);stroke-width:2}
+#labSvg .node.off{opacity:.15;filter:saturate(.25)}
+#labSvg .node.dim{opacity:.42}
+#labSvg .node.hl rect{stroke:var(--h);stroke-width:2.2;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--h) 55%,transparent))}
+#labSvg .node.sel-off{opacity:.4}
+#labSvg .node.sel-off rect{stroke:var(--h);stroke-dasharray:5 4}
+#labSvg .flow-dot{fill:var(--h);color:var(--h)}
+#labSvg .lg-t{fill:var(--dim);font-size:10px;font-family:var(--mono)}
+#labSvg.no-motion .flow-dot{display:none}
+
+.controls{margin-top:14px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg1)}
+.ctl-l{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+.pf-row{display:flex;flex-wrap:wrap;gap:8px}
+.pf-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:650;
+  border:1px solid var(--line2);background:var(--bg2);color:var(--faint);transition:all .2s}
+.pf-chip .pf-dot{width:8px;height:8px;border-radius:50%;background:var(--h);opacity:.35;flex:none;transition:all .2s}
+.pf-chip .pf-ram{font-family:var(--mono);font-size:10px;opacity:.7}
+.pf-chip:hover{border-color:var(--h);color:var(--dim)}
+.pf-chip[aria-pressed="true"]{border-color:color-mix(in srgb,var(--h) 55%,transparent);color:var(--hi);
+  background:color-mix(in srgb,var(--h) 11%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--h) 16%,transparent)}
+.pf-chip[aria-pressed="true"] .pf-dot{opacity:1;box-shadow:0 0 8px var(--h)}
+.ctl-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:15px}
+.ctl-block{display:flex;flex-direction:column;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.seg button{padding:7px 13px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--faint);border-right:1px solid var(--line);transition:all .2s}
+.seg button:last-child{border-right:none}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info-ink)}
+.preset-btn{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:650;border:1px solid var(--line2);background:var(--bg2);color:var(--dim);transition:all .2s}
+.preset-btn:hover{border-color:var(--stream);color:var(--ink);box-shadow:0 0 10px color-mix(in srgb,var(--stream) 20%,transparent)}
+.icon-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:650;
+  border:1px solid var(--line2);background:var(--bg2);color:var(--dim);transition:all .2s}
+.icon-btn:hover{border-color:var(--h,var(--stream));color:var(--ink)}
+.icon-btn svg{width:14px;height:14px}
+.icon-btn[aria-pressed="true"]{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok-ink)}
+.ram-wrap{margin-top:15px}
+.ram-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#ramText{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink)}
+.ram-track{height:11px;border-radius:99px;background:var(--bg3);border:1px solid var(--line);overflow:hidden;margin-top:7px;position:relative}
+.ram-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%);pointer-events:none}
+#ramFill{height:100%;border-radius:99px;width:0%;transition:width .5s cubic-bezier(.2,.7,.2,1),background .4s;
+  background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 60%,var(--stream)))}
+#ramFill.warn{background:linear-gradient(90deg,var(--amber),var(--work))}
+#ramFill.over{background:linear-gradient(90deg,var(--work),var(--deep))}
+#ramNote{font-size:12.5px;margin-top:7px;color:var(--dim);line-height:1.5}
+#ramNote.ok{color:var(--ok-ink)}#ramNote.warn{color:var(--amber-ink)}#ramNote.over{color:var(--deep-ink)}
+.ram-hint{font-size:11.5px;color:var(--faint);margin-top:5px}
+.cmd-row{display:flex;align-items:stretch;gap:9px;margin-top:15px}
+.cmd-box{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:11px;overflow-x:auto;
+  background:var(--bg0);border:1px solid var(--line2);font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.cmd-box::-webkit-scrollbar{height:7px}
+.cmd-box .c-dollar{color:var(--faint);flex:none}
+.cmd-box .c-flag{color:var(--faint)}
+.cmd-box .c-base{color:var(--ink);font-weight:700}
+.cmd-box .c-p{font-weight:700}
+.cmd-box .c-comment{color:var(--faint);font-style:italic}
+#copyBtn{flex:none;align-self:stretch;display:flex;align-items:center;gap:7px;padding:0 15px;border-radius:11px;
+  border:1px solid color-mix(in srgb,var(--stream) 45%,transparent);background:color-mix(in srgb,var(--stream) 10%,transparent);
+  color:var(--stream-ink);font-size:12.5px;font-weight:700;transition:all .2s}
+#copyBtn:hover:not(:disabled){box-shadow:0 0 14px color-mix(in srgb,var(--stream) 30%,transparent);transform:translateY(-1px)}
+#copyBtn:disabled{opacity:.4;cursor:not-allowed}
+#copyBtn svg{width:14px;height:14px}
+
+.mod-cards{display:flex;flex-direction:column;gap:14px}
+.mod-card{border-radius:15px;border:1px solid var(--line);background:var(--bg1);overflow:hidden;transition:border-color .25s,box-shadow .25s;scroll-margin-top:84px}
+.mod-card.selected{border-color:color-mix(in srgb,var(--h) 60%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--h) 16%,transparent)}
+.mod-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;transition:background .2s}
+.mod-head:hover{background:color-mix(in srgb,var(--h) 6%,transparent)}
+.mod-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--h);
+  background:color-mix(in srgb,var(--h) 11%,transparent);border:1px solid color-mix(in srgb,var(--h) 36%,transparent)}
+.mod-ic svg{width:18px;height:18px}
+.mod-tt{min-width:0;flex:1}
+.mod-tt b{display:block;font-size:14.5px;line-height:1.3}
+.mod-tt code{display:block;font-size:10.5px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstate{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;flex:none;text-transform:uppercase}
+.pstate.on{color:var(--ok-ink);background:color-mix(in srgb,var(--ok) 11%,transparent);border:1px solid color-mix(in srgb,var(--ok) 34%,transparent)}
+.pstate.off{color:var(--faint);background:var(--bg2);border:1px solid var(--line)}
+.exp{list-style:none;padding:2px 16px 15px}
+.exp li{position:relative;padding:5px 0 5px 22px;font-size:13.5px;color:var(--dim);line-height:1.55;border-top:1px dashed var(--line)}
+.exp li::before{content:"▸";position:absolute;left:5px;color:var(--h);font-size:12px}
+.exp li b{color:var(--ink)}
+.lab-notes{display:grid;gap:14px;margin-top:22px}
+
+/* ============ СЕКЦИЯ 05: ТРЕКИ ============ */
+.tracks-grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:24px;align-items:start}
+.track-cards{display:flex;flex-direction:column;gap:14px}
+.track-card{padding:19px 22px;display:flex;gap:16px;align-items:flex-start}
+.track-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--h);
+  background:color-mix(in srgb,var(--h) 11%,transparent);border:1px solid color-mix(in srgb,var(--h) 36%,transparent)}
+.track-ic svg{width:21px;height:21px}
+.track-body{min-width:0}
+.track-body h3{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cadence{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--hi);
+  padding:2.5px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--h) 40%,transparent);background:color-mix(in srgb,var(--h) 8%,transparent)}
+.track-body p{font-size:13.5px;color:var(--dim);margin-top:6px;line-height:1.6}
+.track-body p b{color:var(--ink)}
+.radar-card{padding:18px 14px;text-align:center}
+.radar-card h3{font-size:15px;margin-bottom:2px}
+.radar-legend{font-size:11.5px;color:var(--faint);margin-top:10px;line-height:1.6;font-family:var(--mono)}
+.radar-sweep{transform-origin:210px 180px}
+.blip-l{font-size:10px;font-family:var(--mono);fill:var(--dim)}
+
+/* ============ СЕКЦИЯ 06: РЕЗЮМЕ ============ */
+.traj{display:flex;gap:10px;align-items:stretch;margin:26px 0 18px;flex-wrap:wrap}
+.traj-step{flex:1;min-width:200px;padding:16px 18px;border-radius:14px;background:var(--bg1);border:1px solid var(--line);border-top:3px solid color-mix(in srgb,var(--h) 65%,transparent)}
+.traj-step .ts-n{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--hi)}
+.traj-step .ts-t{font-weight:750;font-size:15.5px;margin:5px 0 9px}
+.traj-arrow{align-self:center;flex:none;color:var(--faint)}
+.traj-arrow svg{width:22px;height:22px}
+.result-card{border:1.5px solid transparent;border-radius:18px;padding:24px 28px;
+  background:linear-gradient(var(--bg1),var(--bg1)) padding-box,linear-gradient(100deg,var(--stream),var(--vio),var(--ai)) border-box;
+  box-shadow:0 0 44px color-mix(in srgb,var(--vio) 13%,transparent);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.result-card .rc-t{font-size:clamp(19px,2.4vw,25px);font-weight:800;letter-spacing:-.015em}
+.result-card .rc-s{color:var(--dim);font-size:14px;margin-top:4px}
+.result-tags{display:flex;gap:9px;flex-wrap:wrap}
+.final-quote{margin:26px 0 8px;padding:24px 28px;border-left:4px solid;border-image:linear-gradient(180deg,var(--stream),var(--ai)) 1;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--stream) 6%,var(--bg1)),color-mix(in srgb,var(--ai) 6%,var(--bg1)));
+  border-radius:0 16px 16px 0;font-size:16px;line-height:1.75;color:var(--dim)}
+.final-quote b{color:var(--ink)}
+
+/* ============ ПОДВАЛ / ПРОЧЕЕ ============ */
+footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 46px}
+.foot-in{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,30px);display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+.foot-meta{display:flex;gap:8px;flex-wrap:wrap}
+.foot-meta .tag{margin:0}
+.foot-note{font-size:12px;color:var(--faint);max-width:560px;line-height:1.6}
+#toTop{position:fixed;right:22px;bottom:22px;z-index:40;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:var(--bg2);border:1px solid var(--line2);color:var(--dim);opacity:0;pointer-events:none;transform:translateY(12px);
+  transition:all .3s;box-shadow:var(--shadow)}
+#toTop.show{opacity:1;pointer-events:auto;transform:none}
+#toTop:hover{border-color:var(--stream);color:var(--stream-ink);box-shadow:0 0 18px color-mix(in srgb,var(--stream) 28%,transparent)}
+#toTop svg{width:18px;height:18px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:60;padding:11px 20px;border-radius:12px;
+  background:var(--bg3);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok-ink);font-size:13.5px;font-weight:650;
+  opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ АДАПТИВ ============ */
+@media (max-width:1020px){
+  .lab-grid{grid-template-columns:1fr}
+  .lab-left{position:static}
+  .tracks-grid{grid-template-columns:1fr}
+  .radar-card{max-width:460px;margin:0 auto;width:100%}
 }
-.final .label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
-.final p { font-size: 18px; max-width: 640px; margin: 12px auto 0; color: var(--text); line-height: 1.6; }
-.final b { color: var(--accent); }
-
-footer { text-align: center; color: var(--text-faint); font-size: 13px; margin-top: 40px; }
-
-@media (max-width: 600px) {
-  .wrap { padding: 0 16px 70px; }
-  .topbar-inner { padding: 12px 16px; }
-  td:first-child { white-space: normal; }
-  .hero { padding: 44px 0 10px; }
+@media (max-height:820px) and (min-width:1021px){.lab-left{position:static}}
+@media (max-width:880px){
+  .hero-grid{grid-template-columns:1fr}
+  .profile-grid,.steps-strip{grid-template-columns:1fr}
+  .profile-card svg{margin:0 auto}
+  .scroll-hint{display:block}
+  .traj{flex-direction:column}
+  .traj-arrow{transform:rotate(90deg);margin:-2px auto}
+  section{padding:64px 0 8px}
+  #s0{padding-top:100px}
+}
+@media (max-width:620px){
+  body{font-size:15.5px}
+  .brand-sub{display:none}
+  .sec-ind span:last-child{max-width:110px}
+  #themeBtn span{display:none}
+  #themeBtn{padding:8px 10px}
+  .ctl-row{gap:10px}
+  .cmd-row{flex-direction:column}
+  #copyBtn{padding:10px}
+  .result-card{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .flow-dot,.radar-sweep,.blip-pulse{display:none}
+  .bg-aurora::before,.bg-aurora::after,.bg-glow,.pulse-lens{animation:none}
+  .js .rv,.js .rv-group>*{transition:none;opacity:1;transform:none}
+}
+@media print{
+  #topbar,.bg-aurora,.bg-grain,.bg-glow,#toTop,#toast,.controls,.scroll-hint{display:none !important}
+  body{background:#fff;color:#111}
+  .card,.banner,.mod-card,.co-card,.step-item,.traj-step{box-shadow:none;border-color:#bbb}
+  section{padding:24px 0;break-inside:avoid-page}
+  .js .rv,.js .rv-group>*{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">DE <span>→</span> AI <span>·</span> роадмап</div>
-    <button id="themeToggle" aria-label="Переключить тему">
-      <span class="icon" id="themeIcon">☀️</span><span id="themeLabel">Светлая</span>
-    </button>
+<div class="bg-aurora" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<header id="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 20 20"><path d="M3 4h14M10 4v13" stroke="url(#bm-g)" stroke-width="3.2" stroke-linecap="round" fill="none"/><defs><linearGradient id="bm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs></svg>
+    </span>
+    <span>T-shaped<span class="brand-sub">&nbsp;· data engineer</span></span>
   </div>
+  <div class="sec-ind" aria-live="polite"><span class="sec-dot" id="secDot"></span><span id="secLabel">Позиционирование</span></div>
+  <button id="themeBtn" aria-label="Включить светлую тему">
+    <svg id="themeIco" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+    <span id="themeLabel">Светлая</span>
+  </button>
+  <div id="progress" aria-hidden="true"></div>
 </header>
 
-<main class="wrap">
+<main>
 
-  <div class="hero">
-    <span class="kicker">Стратегия развития · Middle → Senior</span>
-    <h1>Куда расти дата-инженеру в эпоху AI</h1>
-    <p class="subtitle">Практичный разбор того, что обесценивается, что дорожает, и пошаговая дорожная карта на 12–24 месяца.</p>
+<!-- ================= 00 · ПОЗИЦИОНИРОВАНИЕ ================= -->
+<section id="s0" data-sec="Позиционирование" class="h-stream" style="--h:var(--stream);--hi:var(--stream-ink)">
+  <div class="hero-grid">
+    <div class="hero-left rv-group">
+      <div>
+        <div class="eyebrow">Карьерная стратегия · российский рынок · 2026</div>
+        <h1>T-shaped<br><span class="grad-text">инженер данных</span></h1>
+      </div>
+      <div class="pos-quote">
+        <div class="pq-l">Позиционирование — одной строкой</div>
+        <div class="pq-t">«Строю real-time платформы данных на открытом стеке и поставляю данные для AI»</div>
+      </div>
+      <p class="hero-desc"><b>Широкая горизонталь</b> — полный цикл платформы данных, она у вас уже есть. <b>Две глубокие вертикали</b> — стриминг (Kafka / Flink / CDC) и данные для AI (RAG / векторные хранилища / качество). Два интереса — не два разных вектора, а один.</p>
+      <div class="hero-chips">
+        <span class="chip h-ok"><span class="cdot"></span>Горизонталь — уже есть</span>
+        <span class="chip h-stream"><span class="cdot"></span>Пик №1 · Стриминг</span>
+        <span class="chip h-ai"><span class="cdot"></span>Пик №2 · Данные для AI</span>
+        <span class="chip h-info"><span class="cdot"></span>Открытое переносимое ядро</span>
+      </div>
+      <div class="hero-meta">
+        <span><i></i>≈ 12 мин чтения</span><span><i style="background:var(--ai)"></i>7 разделов</span><span><i style="background:var(--ok)"></i>9 схем и графиков</span><span><i style="background:var(--amber)"></i>1 файл · offline</span>
+      </div>
+    </div>
+
+    <div class="card venn-card rv grid-bg">
+      <h3>Один вектор, а не два</h3>
+      <div class="venn-sub">Стриминг × данные для AI</div>
+      <svg viewBox="0 0 460 320" role="img" aria-label="Диаграмма Венна: пересечение стриминга и данных для AI — контекстные движки для AI и агентов">
+        <defs>
+          <linearGradient id="lens-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--stream)"/><stop offset="1" stop-color="var(--ai)"/>
+          </linearGradient>
+          <filter id="lens-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+        </defs>
+        <text x="110" y="30" text-anchor="middle" class="mono-t" font-size="11" font-weight="700" fill="var(--stream-ink)" letter-spacing="2">СТРИМИНГ</text>
+        <text x="110" y="46" text-anchor="middle" class="mono-t" font-size="10" fill="var(--faint)">Kafka · Flink · CDC</text>
+        <text x="350" y="30" text-anchor="middle" class="mono-t" font-size="11" font-weight="700" fill="var(--ai-ink)" letter-spacing="2">ДАННЫЕ ДЛЯ AI</text>
+        <text x="350" y="46" text-anchor="middle" class="mono-t" font-size="10" fill="var(--faint)">RAG · векторы · качество</text>
+        <circle cx="165" cy="160" r="100" fill="var(--stream)" opacity=".13"/>
+        <circle cx="295" cy="160" r="100" fill="var(--ai)" opacity=".13"/>
+        <circle cx="165" cy="160" r="100" fill="none" stroke="var(--stream)" stroke-width="1.8" opacity=".75"/>
+        <circle cx="295" cy="160" r="100" fill="none" stroke="var(--ai)" stroke-width="1.8" opacity=".75"/>
+        <path class="pulse-lens" d="M230,84.1 A100,100 0 0 1 230,235.9 A100,100 0 0 1 230,84.1 Z" fill="url(#lens-g)" filter="url(#lens-blur)"/>
+        <path d="M230,84.1 A100,100 0 0 1 230,235.9 A100,100 0 0 1 230,84.1 Z" fill="url(#lens-g)" opacity=".22"/>
+        <text x="112" y="156" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--ink)">real-time</text>
+        <text x="112" y="172" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--ink)">платформы</text>
+        <text x="348" y="156" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--ink)">RAG · eval</text>
+        <text x="348" y="172" text-anchor="middle" font-size="11.5" font-weight="650" fill="var(--ink)">feature store</text>
+        <text x="230" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">контекстные</text>
+        <text x="230" y="166" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">движки</text>
+        <text x="230" y="186" text-anchor="middle" class="mono-t" font-size="9" fill="var(--dim)">для AI и агентов</text>
+        <text x="230" y="290" text-anchor="middle" class="mono-t" font-size="10" fill="var(--faint)">real-time аналитика · zero-loss доставка</text>
+      </svg>
+      <p class="fig-cap">Главный тренд стриминга-2026 — превращение Kafka + Flink в <b>«контекстные движки» для AI и агентов</b>: real-time аналитика и zero-loss доставка.<sup class="cite" title="Тренды стриминга-2026: контекстные движки для AI">49</sup> Комбинация «стриминг + AI-данные» — <b>редкая и дорогая</b>.</p>
+    </div>
   </div>
 
-  <!-- 1 -->
-  <section id="s1">
-    <div class="sec-label"><span class="sec-num">01</span><h2>Что реально изменилось к концу 2026</h2></div>
-    <p class="sec-desc">Сначала зафиксируем сдвиги — они определяют, что обесценивается, а что дорожает.</p>
-    <ul class="shift-list">
-      <li><strong>Написание кода руками перестало быть ценностью.</strong> AI уже надёжно пишет production-grade SQL, Spark, dbt и Flink-код; работа сместилась в ревью, валидацию и формулирование того, <em>что</em> строить.</li>
-      <li><strong>Рынок требует AI-enabled систем,</strong> а не просто связки SQL + Python + Airflow. По опросу MIT Technology Review / Snowflake, дата-инженеры тратят ~37% времени на AI-проекты против 19% в 2023.</li>
-      <li><strong>Война форматов закончилась — Iceberg стал стандартом.</strong> Конкуренция Databricks и Snowflake переместилась на слой семантики и контекста: кто владеет смыслом данных, тот владеет доверием AI-агентов.</li>
-      <li><strong>AI автоматизирует «героизм»</strong> — триаж упавших пайплайнов, schema drift, ретраи. Но плохо решает, <em>что важно для бизнеса</em>: семантика, риск-толерантность и доверие остаются человеческими решениями.</li>
-    </ul>
-    <div class="conclusion">Главный вывод: <b>последнее, что автоматизируется — стратегия, семантика, governance и доверие; первое — синтаксис, клей-код, рутина и «тушение пожаров».</b></div>
-  </section>
+  <div class="card fig-card grid-bg rv">
+    <div class="eyebrow" style="margin-bottom:4px">Ваш профиль целиком</div>
+    <h3 style="margin-bottom:12px">Горизонталь платформы + две вертикали глубины</h3>
+    <div class="lab-svg-wrap">
+      <svg id="tSvg" viewBox="0 0 1000 572" style="min-width:860px;width:100%;height:auto" role="img" aria-label="T-образный профиль: широкая горизонталь навыков платформы и две глубокие вертикали — стриминг и данные для AI">
+        <defs>
+          <linearGradient id="tbar-g" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="var(--info)" stop-opacity=".16"/>
+            <stop offset=".5" stop-color="var(--stream)" stop-opacity=".2"/>
+            <stop offset="1" stop-color="var(--ai)" stop-opacity=".18"/>
+          </linearGradient>
+          <linearGradient id="tv-stream" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--stream)" stop-opacity=".42"/>
+            <stop offset="1" stop-color="var(--stream)" stop-opacity=".05"/>
+          </linearGradient>
+          <linearGradient id="tv-ai" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--ai)" stop-opacity=".42"/>
+            <stop offset="1" stop-color="var(--ai)" stop-opacity=".05"/>
+          </linearGradient>
+          <marker id="t-arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--faint)"/></marker>
+        </defs>
 
-  <!-- 2 -->
-  <section id="s2">
-    <div class="sec-label"><span class="sec-num">02</span><h2>Вектор развития</h2></div>
-    <p class="sec-desc">Из middle есть три траектории.</p>
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th>Вектор</th><th>Суть</th><th>Перспектива</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>A. Platform → Senior/Staff</td>
-            <td>Lakehouse, надёжность, governance, стоимость платформы</td>
-            <td><span class="pill good">Высокая</span><br>платформы нужны как фундамент для агентов</td>
-          </tr>
-          <tr>
-            <td>B. AI Data Engineer</td>
-            <td>Данные <em>для</em> AI: RAG-пайплайны, неструктурированные данные, embeddings, feature stores, evals</td>
-            <td><span class="pill hot">Самая быстрорастущая ниша</span><br>гибрид DE + AI-инженерии</td>
-          </tr>
-          <tr>
-            <td>C. Product/Analytics DE</td>
-            <td>dbt-модели, дашборды, ответы на вопросы бизнеса</td>
-            <td><span class="pill risk">Рискованно в чистом виде</span><br>базовые dbt-модели и triage автоматизируются, «dbt-обезьяны» не выживают</td>
-          </tr>
-        </tbody>
+        <!-- ось глубины -->
+        <line x1="30" y1="168" x2="30" y2="486" stroke="var(--faint)" stroke-width="1.2" marker-end="url(#t-arr)" opacity=".6"/>
+        <text x="18" y="330" class="mono-t" font-size="10" fill="var(--faint)" letter-spacing="3" transform="rotate(-90 18 330)" text-anchor="middle">ГЛУБИНА</text>
+
+        <!-- горизонталь -->
+        <rect x="60" y="64" width="880" height="88" rx="16" fill="url(#tbar-g)" stroke="var(--line2)"/>
+        <text x="500" y="91" text-anchor="middle" class="t-lab">ШИРОТА — ПОЛНЫЙ ЦИКЛ ПЛАТФОРМЫ ДАННЫХ · УЖЕ ЕСТЬ</text>
+
+        <!-- частицы: данные текут по горизонтали и ныряют в вертикали -->
+        <g aria-hidden="true">
+          <circle class="flow-dot" r="3.4" fill="var(--stream)" color="var(--stream)"><animateMotion dur="7s" begin="-1s" repeatCount="indefinite" path="M70,108 H303 V492"/></circle>
+          <circle class="flow-dot" r="3.4" fill="var(--stream)" color="var(--stream)"><animateMotion dur="7s" begin="-3.4s" repeatCount="indefinite" path="M70,108 H303 V492"/></circle>
+          <circle class="flow-dot" r="3.4" fill="var(--stream)" color="var(--stream)"><animateMotion dur="7s" begin="-5.7s" repeatCount="indefinite" path="M70,108 H303 V492"/></circle>
+          <circle class="flow-dot" r="3.4" fill="var(--ai)" color="var(--ai)"><animateMotion dur="8.4s" begin="-2.2s" repeatCount="indefinite" path="M70,108 H697 V492"/></circle>
+          <circle class="flow-dot" r="3.4" fill="var(--ai)" color="var(--ai)"><animateMotion dur="8.4s" begin="-5s" repeatCount="indefinite" path="M70,108 H697 V492"/></circle>
+          <circle class="flow-dot" r="3.4" fill="var(--ai)" color="var(--ai)"><animateMotion dur="8.4s" begin="-7.6s" repeatCount="indefinite" path="M70,108 H697 V492"/></circle>
+        </g>
+
+        <!-- чипы горизонтали -->
+        <g>
+          <rect class="t-chip" x="170" y="104" width="46" height="30" rx="8"/><text class="t-chip-t" x="193" y="124" text-anchor="middle">SQL</text>
+          <rect class="t-chip" x="230" y="104" width="67" height="30" rx="8"/><text class="t-chip-t" x="263.5" y="124" text-anchor="middle">Python</text>
+          <rect class="t-chip" x="311" y="104" width="60" height="30" rx="8"/><text class="t-chip-t" x="341" y="124" text-anchor="middle">Spark</text>
+          <rect class="t-chip" x="385" y="104" width="60" height="30" rx="8"/><text class="t-chip-t" x="415" y="124" text-anchor="middle">Kafka</text>
+          <rect class="t-chip" x="459" y="104" width="74" height="30" rx="8"/><text class="t-chip-t" x="496" y="124" text-anchor="middle">Airflow</text>
+          <rect class="t-chip" x="547" y="104" width="89" height="30" rx="8"/><text class="t-chip-t" x="591.5" y="124" text-anchor="middle">Greenplum</text>
+          <rect class="t-chip" x="650" y="104" width="38" height="30" rx="8"/><text class="t-chip-t" x="669" y="124" text-anchor="middle">S3</text>
+          <rect class="t-chip" x="702" y="104" width="67" height="30" rx="8"/><text class="t-chip-t" x="735.5" y="124" text-anchor="middle">Docker</text>
+          <rect class="t-chip" x="783" y="104" width="46" height="30" rx="8"/><text class="t-chip-t" x="806" y="124" text-anchor="middle">Git</text>
+        </g>
+        <text x="940" y="172" text-anchor="end" class="mono-t" font-size="10" fill="var(--faint)">→ мобильность: банки · телеком · ИТ</text>
+
+        <!-- вертикаль: стриминг -->
+        <rect x="228" y="152" width="150" height="348" rx="14" fill="url(#tv-stream)" stroke="var(--stream)" stroke-opacity=".5"/>
+        <g class="t-ticks">
+          <line x1="220" y1="202" x2="228" y2="202" stroke="var(--stream)" opacity=".6"/><text class="t-tick" x="214" y="206" text-anchor="end">Kafka internals: ISR · транзакции</text>
+          <line x1="220" y1="282" x2="228" y2="282" stroke="var(--stream)" opacity=".6"/><text class="t-tick" x="214" y="286" text-anchor="end">delivery-гарантии сквозные</text>
+          <line x1="220" y1="362" x2="228" y2="362" stroke="var(--stream)" opacity=".6"/><text class="t-tick" x="214" y="366" text-anchor="end">CDC · Debezium · Schema Registry</text>
+          <line x1="220" y1="436" x2="228" y2="436" stroke="var(--stream)" opacity=".6"/><text class="t-tick" x="214" y="440" text-anchor="end">Flink: event-time · watermarks</text>
+          <text class="t-tick" x="214" y="456" text-anchor="end">state · checkpoints · exactly-once</text>
+        </g>
+        <g class="t-node" id="tStream" role="link" tabindex="0" aria-label="Пик номер 1 — стриминг. Перейти к матрице приоритетов">
+          <title>Пик №1 · Стриминг — открыть в матрице приоритетов</title>
+          <rect class="pill" x="228" y="514" width="150" height="32" rx="10" fill="color-mix(in srgb, var(--stream) 16%, var(--bg2))" stroke="var(--stream)" stroke-opacity=".7"/>
+          <text class="t-cap" x="303" y="535" text-anchor="middle" fill="var(--stream-ink)">Пик №1 · Стриминг</text>
+        </g>
+
+        <!-- вертикаль: AI -->
+        <rect x="622" y="152" width="150" height="348" rx="14" fill="url(#tv-ai)" stroke="var(--ai)" stroke-opacity=".5"/>
+        <g class="t-ticks">
+          <line x1="772" y1="202" x2="780" y2="202" stroke="var(--ai)" opacity=".6"/><text class="t-tick" x="786" y="206">ingestion → chunking → embeddings</text>
+          <line x1="772" y1="282" x2="780" y2="282" stroke="var(--ai)" opacity=".6"/><text class="t-tick" x="786" y="286">векторные хранилища · инкрементальность</text>
+          <line x1="772" y1="362" x2="780" y2="362" stroke="var(--ai)" opacity=".6"/><text class="t-tick" x="786" y="366">DQ · дедупликация · eval-датасеты</text>
+          <line x1="772" y1="436" x2="780" y2="436" stroke="var(--ai)" opacity=".6"/><text class="t-tick" x="786" y="440">feature store · LLM-serving</text>
+          <text class="t-tick" x="786" y="456">агенты / MCP — концептуально</text>
+        </g>
+        <g class="t-node" id="tAi" role="link" tabindex="0" aria-label="Пик номер 2 — данные для AI. Перейти к матрице приоритетов">
+          <title>Пик №2 · Данные для AI — открыть в матрице приоритетов</title>
+          <rect class="pill" x="622" y="514" width="150" height="32" rx="10" fill="color-mix(in srgb, var(--ai) 16%, var(--bg2))" stroke="var(--ai)" stroke-opacity=".7"/>
+          <text class="t-cap" x="697" y="535" text-anchor="middle" fill="var(--ai-ink)">Пик №2 · Данные для AI</text>
+        </g>
+      </svg>
+    </div>
+    <div class="scroll-hint">⟷ схему можно скроллить по горизонтали</div>
+    <p class="fig-cap"><b>Широта даёт мобильность</b> между банками, телекомом и ИТ; <b>пики дают оффер и вилку</b>. Частицы — поток данных: течёт по горизонтали платформы и ныряет в обе вертикали. Клик по пику — переход к матрице приоритетов.</p>
+  </div>
+</section>
+
+<!-- ================= 01 · ПОЧЕМУ T-SHAPED ================= -->
+<section id="s1" data-sec="Почему T-shaped" class="h-info" style="--h:var(--info);--hi:var(--info-ink)">
+  <div class="sec-head rv"><span class="sec-num">01</span><h2>Почему T-shaped, а не «чистый универсал»</h2></div>
+  <p class="lead rv">Гиганты нанимают <b>за глубину, а не за ширину</b>. Универсал без глубоких зон проигрывает и узкому сеньору, и AI, который пишет бойлерплейт. Поэтому правильная формула универсализма — <b>широкая переносимая база + два пика</b>.</p>
+
+  <div class="profile-grid rv-group">
+    <div class="card profile-card">
+      <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true">
+        <rect x="40" y="10" width="40" height="10" rx="3" fill="var(--info)" opacity=".7"/>
+        <rect x="52" y="20" width="16" height="50" fill="var(--info)" opacity=".7"/>
+        <rect x="40" y="70" width="40" height="10" rx="3" fill="var(--info)" opacity=".7"/>
+      </svg>
+      <div class="pc-t">I — узкий сеньор</div>
+      <div class="pc-v">Глубина есть, но мобильность ограничена одной нишей: смена отрасли — почти с нуля.</div>
+    </div>
+    <div class="card profile-card lose">
+      <span class="pc-badge" style="color:var(--deep-ink);background:color-mix(in srgb,var(--deep) 12%,transparent);border:1px solid color-mix(in srgb,var(--deep) 35%,transparent)">риск</span>
+      <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true">
+        <rect x="10" y="38" width="100" height="14" rx="4" fill="var(--freeze)" opacity=".65"/>
+      </svg>
+      <div class="pc-t">— чистый универсал</div>
+      <div class="pc-v">Проигрывает узкому сеньору в глубине — и AI, который пишет бойлерплейт быстрее и дешевле.</div>
+    </div>
+    <div class="card profile-card win">
+      <span class="pc-badge" style="color:var(--ok-ink);background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)">ваша формула</span>
+      <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true">
+        <defs><linearGradient id="twin-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--stream)"/><stop offset="1" stop-color="var(--ai)"/></linearGradient></defs>
+        <rect x="10" y="12" width="100" height="14" rx="4" fill="url(#twin-g)" opacity=".9"/>
+        <rect x="38" y="26" width="14" height="54" rx="3" fill="var(--stream)"/>
+        <rect x="68" y="26" width="14" height="54" rx="3" fill="var(--ai)"/>
+      </svg>
+      <div class="pc-t">T — база + два пика</div>
+      <div class="pc-v">Широта → мобильность между отраслями. Пики → оффер и вилка. Редкая комбинация поверх общей базы.</div>
+    </div>
+  </div>
+
+  <h3 class="rv" style="margin-bottom:4px">Из чего состоит собеседование в гиганте</h3>
+  <div class="steps-strip rv-group">
+    <div class="step-item h-info" style="--h:var(--info)">
+      <div class="si-n">01</div><div class="si-t">SQL / Python-лайвкодинг</div>
+      <div class="si-d">Пишете код вживую: запросы, оконки, структуры данных, чистота решений.</div>
+    </div>
+    <div class="step-item hot-step h-deep" style="--h:var(--deep)">
+      <div class="si-n">02</div><div class="si-t">Алгоритмическая секция</div>
+      <div class="si-d">В Яндексе она есть — и её надо готовиться <b>отдельно</b>.<sup class="cite" title="Яндекс: алгоритмическая секция собеседования">47</sup> От полигона этот навык не появится сам.</div>
+    </div>
+    <div class="step-item h-vio" style="--h:var(--vio)">
+      <div class="si-n">03</div><div class="si-t">System design платформы</div>
+      <div class="si-d">Проектируете платформу данных вслух.<sup class="cite" title="System design секция собеседования">41</sup> Каждый эксперимент полигона — готовая история сюда.</div>
+    </div>
+  </div>
+
+  <div class="banner h-ok rv" style="--h:var(--ok);--hi:var(--ok-ink)">
+    <div class="b-t">Формула: широкая переносимая база + два пика</div>
+    <p><b>Широта</b> даёт мобильность между банками / телекомом / ИТ. <b>Пики</b> дают оффер и вилку. Глубина — то, за что платят; широта — то, что позволяет выбирать, где платить будут вам.</p>
+  </div>
+</section>
+
+<!-- ================= 02 · СВЕРКА С ГИГАНТАМИ ================= -->
+<section id="s2" data-sec="Сверка с гигантами" class="h-info" style="--h:var(--info);--hi:var(--info-ink)">
+  <div class="sec-head rv"><span class="sec-num">02</span><h2>Сверка с гигантами: вы ближе, чем кажется</h2></div>
+  <p class="lead rv">Требования и платформы целевых компаний почти дословно повторяют ваш стек. Разница — <b>несколько конкретных технологий</b>, а не другая профессия.</p>
+
+  <div class="co-grid rv-group">
+    <article class="card co-card h-stream" style="--h:var(--stream);--hi:var(--stream-ink)">
+      <div class="co-head"><h3>Т-Банк</h3><span class="co-kind">платформа данных</span></div>
+      <div class="co-stats"><span class="co-stat">15 кластеров Greenplum</span><span class="co-stat">1,7 ПБ DWH</span></div>
+      <div class="stk-list">
+        <span class="stk y-have">Greenplum · основное DWH ✓</span>
+        <span class="stk y-gap">ClickHouse · real-time ▲</span>
+        <span class="stk y-part">LakeHouse: Spark / Trino + S3 ◐</span>
+        <span class="stk y-gap">Flink · стриминг-ETL ▲</span>
+        <span class="stk y-part">Debezium + Kafka + Iceberg · CDC, Data Contract ◐</span>
+        <span class="stk y-have">Airflow ✓</span>
+        <span class="stk y-part">K8s + Prometheus / Grafana ◐</span>
+      </div>
+      <p class="co-note">CDC-репликация с Data Contract, всё в K8s с Prometheus/Grafana.<sup class="cite" title="Инженерный блог Т-Банка: платформа данных">10</sup></p>
+      <div class="co-verdict"><b>Вывод:</b> это почти дословно ваш стек + Flink + ClickHouse + Iceberg.</div>
+    </article>
+
+    <article class="card co-card h-deep" style="--h:var(--deep);--hi:var(--deep-ink)">
+      <div class="co-head"><h3>Яндекс · Финтех</h3><span class="co-kind">вакансия DE DWH</span></div>
+      <div class="stk-list">
+        <span class="stk y-have">Kafka ✓</span><span class="stk y-gap">ClickHouse ▲</span>
+        <span class="stk y-have">Spark Streaming ✓</span><span class="stk y-have">Greenplum ✓</span>
+        <span class="stk y-have">Airflow ✓</span><span class="stk y-have">Python ✓</span>
+      </div>
+      <p class="co-note">Задачи: витрины, DQ-проверки, перекосы данных в Greenplum, оптимизация ETL.<sup class="cite" title="Вакансия DE DWH, Яндекс Финтех">31</sup></p>
+      <div class="co-verdict"><b>Вывод:</b> текущий стек закрывает почти всё; пробел — ClickHouse и системная работа с качеством данных.</div>
+    </article>
+
+    <article class="card co-card h-ai" style="--h:var(--ai);--hi:var(--ai-ink)">
+      <div class="co-head"><h3>Яндекс · AI</h3><span class="co-kind">AI-направление</span></div>
+      <div class="stk-list">
+        <span class="stk y-have">Python ✓</span><span class="stk y-have">SQL ✓</span>
+        <span class="stk y-gap">платформа данных для обучения ИИ ▲</span>
+      </div>
+      <p class="co-note">Есть команды DE, строящие платформу, которая хранит данные для обучения ИИ.<sup class="cite" title="Яндекс: команды DE платформы данных для обучения ИИ">30</sup></p>
+      <div class="co-verdict"><b>Вывод:</b> у вашего AI-интереса есть прямой адрес внутри гиганта.</div>
+    </article>
+
+    <article class="card co-card h-ok" style="--h:var(--ok);--hi:var(--ok-ink)">
+      <div class="co-head"><h3>Авито</h3><span class="co-kind">lakehouse</span></div>
+      <div class="stk-list">
+        <span class="stk y-part">Trino ◐</span><span class="stk y-gap">Iceberg ▲</span>
+        <span class="stk y-part">собственный каталог ◐</span>
+      </div>
+      <p class="co-note">Trino + Iceberg, собственный каталог данных.<sup class="cite" title="Авито: Trino + Iceberg, собственный каталог">28</sup></p>
+      <div class="co-verdict"><b>Вывод:</b> Lakehouse-ветка подтверждена.</div>
+    </article>
+
+    <article class="card co-card h-ok" style="--h:var(--ok);--hi:var(--ok-ink)">
+      <div class="co-head"><h3>Банки · Телеком</h3><span class="co-kind">отрасль</span></div>
+      <div class="stk-list">
+        <span class="stk y-have">Greenplum и форки ✓</span>
+        <span class="stk y-have">Greengage · открытый форк ✓</span>
+      </div>
+      <p class="co-note">Greengage — открытый форк Greenplum, который ведёт Arenadata.<sup class="cite" title="Greengage — открытый форк Greenplum от Arenadata">6</sup></p>
+      <div class="co-verdict"><b>Вывод:</b> ваш Greenplum-опыт переносится напрямую, не обесценивается.</div>
+    </article>
+  </div>
+
+  <div class="rv">
+    <h3 style="margin-bottom:6px">Открытое ядро — одинаковое у всех</h3>
+    <p style="color:var(--dim);font-size:14.5px;margin-bottom:4px">Матрица требований: <b style="color:var(--ink)">●</b> — технология упомянута в платформе или вакансии. Колонка «Вы» — текущее состояние относительно цели «глубоко». Клик по статусу — фильтр строк.</p>
+    <div class="legend-row" id="coreLegend" role="group" aria-label="Фильтр матрицы по вашему статусу">
+      <button class="lg-btn h-info" data-filter="all" aria-pressed="true">Все <span class="lg-n">13</span></button>
+      <button class="lg-btn h-ok" data-filter="have" aria-pressed="false" style="--h:var(--ok);--hi:var(--ok-ink)">✓ Есть <span class="lg-n">5</span></button>
+      <button class="lg-btn h-deep" data-filter="gap" aria-pressed="false" style="--h:var(--deep);--hi:var(--deep-ink)">▲ Пробел → глубоко <span class="lg-n">5</span></button>
+      <button class="lg-btn h-work" data-filter="mid" aria-pressed="false" style="--h:var(--work);--hi:var(--work-ink)">◐ Рабочий / частично <span class="lg-n">3</span></button>
+    </div>
+    <div class="tbl-wrap">
+      <table class="core" id="coreTable">
+        <thead><tr>
+          <th class="tech">Технология</th><th>Т-Банк</th><th>Яндекс·Фин</th><th>Яндекс·AI</th><th>Авито</th><th>Банки·Телеком</th><th>Вы сейчас</th>
+        </tr></thead>
+        <tbody id="coreBody"></tbody>
       </table>
     </div>
-    <div class="callout rec">
-      <span class="tag">Рекомендация</span>
-      <p><strong>T-образная комбинация A + B.</strong> Глубокое ядро — моделирование данных, надёжность и экономика платформы; сверху — специализация «делаю данные и платформу agent-ready».</p>
-      <p>Это позиция «инженер, который делает данные достоверными для AI» — именно семантический слой стал критической инфраструктурой в 2026. Чистый C — тупик, но бизнес-семантика из C — ваш козырь.</p>
-    </div>
-  </section>
-
-  <!-- 3 -->
-  <section id="s3">
-    <div class="sec-label"><span class="sec-num">03</span><h2>Матрица: глубоко vs поверхностно</h2></div>
-    <p class="sec-desc">Куда вкладывать время, а что отдать агенту.</p>
-
-    <div class="cards" style="margin-bottom:16px;">
-      <div class="card">
-        <h3>🧠 Учить глубоко — концепции, которые не устаревают</h3>
-        <div class="table-scroll" style="margin-top:12px; box-shadow:none;">
-          <table class="deep-table">
-            <thead><tr><th>Тема</th><th>Почему глубоко</th></tr></thead>
-            <tbody>
-              <tr><td>Моделирование данных</td><td>Kimball, grain, SCD2, OBT-трейдоффы, metric/semantic layer. Концептуальное моделирование — один из самых высоко leverage навыков; AI не может согласовать стейкхолдеров и решить, что <em>должно</em> существовать.</td></tr>
-              <tr><td>Надёжность пайплайнов</td><td>Идемпотентность, write-audit-publish, backfill safety, late data, дедупликация, exactly-once семантики. Это best practices, которые «пережили AI», потому что про доверие, а не про код.</td></tr>
-              <tr><td>SQL и внутренности движков</td><td>Планы запросов, join-стратегии, skew, shuffle, Parquet, партиционирование, компрессия. Чтобы ревьюить AI-код и ловить дорогих «монстров» — навык debugging атрофируется от AI сильнее всего.</td></tr>
-              <tr><td>Lakehouse / Iceberg</td><td>Снапшоты, compaction, schema evolution, каталоги. Формат стал стандартом индустрии — это фундамент, а не мода.</td></tr>
-              <tr><td>Архитектурные трейдоффы</td><td>Batch vs streaming, build vs buy, managed vs self-hosted. Большинству команд real-time не нужен — microbatch раз в 5 минут достаточно; умение <em>не</em> переусложнять ценится.</td></tr>
-              <tr><td>Cost-aware engineering / FinOps</td><td>Осознанность к затратам — конкурентное преимущество; в агентную эпоху добавляется token-экономика.</td></tr>
-              <tr><td>Data quality, contracts, governance</td><td>Что проверять, ownership, PII, доступы. AI генерирует проверки, но решает, что важно, — человек.</td></tr>
-              <tr><td>AI-грамотность</td><td>Как работает RAG, embeddings, chunking, evals, MCP, режимы отказов агентов. Чтобы проектировать данные для AI-потребителей и ревьюить агентные системы.</td></tr>
-              <tr><td>Отладка кода, system design, стратегия тестирования</td><td>Edge cases, бизнес-корректность. AI пишет happy-path тесты; критичные сценарии — на вас.</td></tr>
-              <tr><td>Soft skills</td><td>Design docs / RFC, согласование семантики, доменное знание, формулирование intent. Работа сместилась к циклу «specify intent → review → correct → institutionalize».</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>🤖 Поверхностно / делегировать AI</h3>
-        <p style="margin-bottom:10px;">Знать концепцию, синтаксис — агенту:</p>
-        <ul class="tight green">
-          <li><strong>API и синтаксис фреймворков</strong> — Airflow / Dagster / dbt / Spark API, конфиги коннекторов. AI надёжно генерирует DAG, модели, миграции.</li>
-          <li><strong>Бойлерплейт</strong> — ingestion-скрипты, SCD-шаблоны, regex, cron, bash-однострочники.</li>
-          <li><strong>Happy-path тесты, фикстуры, синтетические данные</strong> — генерация отлично автоматизируется.</li>
-          <li><strong>Документация-бойлерплейт</strong> — AI ведёт её непрерывно; вам остаётся narrative и «почему это существует».</li>
-          <li><strong>CI/CD yaml, Dockerfile, Terraform / K8s-манифесты</strong> — концепции глубоко, синтаксис поверхностно.</li>
-          <li><strong>Первичный триаж on-call</strong> — агенты хорошо классифицируют root cause; героизм больше не moat.</li>
-          <li><strong>Дашборды и базовый BI</strong>, ответы на типовые вопросы бизнеса — при правильных моделях и метриках AI закрывает 90–95% таких вопросов.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="callout warn">
-      <span class="tag">⚠ Важный нюанс: как делегировать</span>
-      <p>Рандомизированное исследование Anthropic (2026): разработчики, полностью делегировавшие код AI при изучении новой темы, набрали на <strong>17% хуже</strong> тест на понимание (50% vs 67%), причём сильнее всего просел <strong>debugging</strong>. Но те, кто просил объяснения и задавал концептуальные вопросы, сохраняли мастерство.</p>
-      <p><strong>Практическое правило: делегируйте рутину в зонах, где у вас уже есть навык; новые фундаментальные темы учите активно</strong> — AI как репетитор («объясни почему»), а не автопилот. Иначе вы не сможете ревьюить то, что делегируете.</p>
-    </div>
-  </section>
-
-  <!-- 4 -->
-  <section id="s4">
-    <div class="sec-label"><span class="sec-num">04</span><h2>Дорожная карта: Middle → Senior</h2></div>
-    <p class="budget">Горизонт <b>12–24 месяца</b> · бюджет <b>5–7 ч/неделю</b> · принцип <b>70 / 20 / 10</b>: 70% — применение на работе, 20% — pet-проект, 10% — теория</p>
-
-    <div class="phases">
-      <div class="phase">
-        <div class="phase-head">
-          <span class="phase-badge">ФАЗА 0</span>
-          <span class="phase-title">Перестроить рабочий процесс</span>
-          <span class="phase-time">недели 1–2</span>
-        </div>
-        <div class="phase-body">
-          <ul>
-            <li>Освоить <strong>агентный кодинг</strong> (Claude Code / Cursor / Copilot Workspace): контекст-файлы репозитория, spec-driven workflow.</li>
-            <li>Научиться писать промпты по схеме <strong>Inputs → Technologies → Design Pattern → Constraints → Best Practices</strong>. Например: «SCD2 на Trino, идемпотентно, WAP, backfill-safe, late data» — чёткий intent даёт кратно лучший результат.</li>
-            <li>Ввести личную дисциплину ревью: <strong>никогда не мержить непроверенный AI-код</strong>.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-head">
-          <span class="phase-badge">ФАЗА 1</span>
-          <span class="phase-title">Углубить ядро</span>
-          <span class="phase-time">месяцы 1–3</span>
-        </div>
-        <div class="phase-body">
-          <ul>
-            <li>Моделирование: <strong>Kimball + metric-layer-first</strong>, SCD2, идемпотентный microbatch.</li>
-            <li>SQL / движки: планы запросов, Parquet, партиционирование, компрессия; Iceberg концептуально.</li>
-            <li><strong>На работе:</strong> взять ownership домена данных, написать первый design doc, перевести ключевой пайплайн на идемпотентность + WAP + backfill safety.</li>
-          </ul>
-          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Можете объяснить <em>почему</em> каждая строка в AI-сгенерированном пайплайне.</span></div>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-head">
-          <span class="phase-badge">ФАЗА 2</span>
-          <span class="phase-title">Платформа, надёжность, деньги</span>
-          <span class="phase-time">месяцы 3–6</span>
-        </div>
-        <div class="phase-body">
-          <ul>
-            <li>Lakehouse на <strong>Iceberg</strong>, каталог / governance, data contracts, quality-observability.</li>
-            <li><strong>FinOps-победа:</strong> аудит затрат warehouse / Spark, измеримая экономия — это сильнейший аргумент на промо. Cost-aware инженерия выделяет на рынке.</li>
-            <li>Streaming — только по реальной необходимости; иначе microbatch.</li>
-          </ul>
-          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Сэкономленные $X/мес + SLA/SLO на данные + контракты с продюсерами.</span></div>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-head">
-          <span class="phase-badge">ФАЗА 3</span>
-          <span class="phase-title">Специализация AI Data Engineer</span>
-          <span class="phase-time">месяцы 6–12</span>
-        </div>
-        <div class="phase-body">
-          <ul>
-            <li>Построить <strong>RAG-пайплайн</strong>: неструктурированные данные → chunking → embeddings → векторный/гибридный поиск → evals качества.</li>
-            <li>Поднять <strong>MCP-сервер поверх warehouse + semantic layer</strong>, чтобы агенты ходили в governed-данные; освоить контроль token-затрат и идентичности агентов — governance теперь покрывает и агентов.</li>
-            <li>Сделать платформу <strong>«agent-ready»</strong>: семантика, документация, метрики, доступы — контекст-слой стал фундаментом.</li>
-          </ul>
-          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Работающий внутренний агент, отвечающий на вопросы бизнеса по вашим данным, с evals и лимитами затрат.</span></div>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-head">
-          <span class="phase-badge">ФАЗА 4</span>
-          <span class="phase-title">Senior-поведение и позиционирование</span>
-          <span class="phase-time">месяцы 12–24</span>
-        </div>
-        <div class="phase-body">
-          <ul>
-            <li>Вести <strong>кросс-командный проект end-to-end</strong>: RFC → согласование → внедрение → эксплуатация; менторить.</li>
-            <li>Принимать <strong>build-vs-buy решения</strong> и защищать их перед бизнесом — стратегия последнее, что автоматизируется.</li>
-            <li><strong>Портфолио:</strong> end-to-end проект «загрузка → моделирование → serving → дашборд/агент», оформленный через <em>результаты</em>, а не технологии.</li>
-          </ul>
-          <div class="checkpoint"><span class="ck">✓ Чекпоинт</span><span>Промо в Senior или переход на роль AI Data Engineer / Platform Lead.</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 -->
-  <section id="s5">
-    <div class="sec-label"><span class="sec-num">05</span><h2>Анти-паттерны</h2></div>
-    <p class="sec-desc">Чего избегать на этом пути.</p>
-    <ol class="anti">
-      <li><strong>Коллекционировать синтаксис инструментов</strong> — эта ценность коммодитизирована.</li>
-      <li><strong>Полностью делегировать обучение новому</strong> — потеряете способность к отладке и надзору.</li>
-      <li><strong>Строить real-time и сложные платформы без нужды</strong> — переусложнение частая ошибка.</li>
-      <li><strong>Стать «промпт-инженером» вместо инженера</strong> — узкий и волатильный рынок.</li>
-      <li><strong>Гнаться за каждым инструментом</strong> — концепции (моделирование, надёжность, семантика, стоимость) переживают любые тулчейны.</li>
-    </ol>
-  </section>
-
-  <div class="final">
-    <div class="label">Итог одной фразой</div>
-    <p>Будущее дата-инженера — <b>мыслить системами, говорить на языке бизнеса, проектировать доверие</b> и использовать AI как мультипликатор. Глубоко — смысл и надёжность данных; поверхностно — синтаксис и клей; вектор — платформа, готовая к агентам.</p>
+    <p class="tbl-note">Наведите на колонку — подсветка требований компании. «Есть → internals» означает: технология в стеке, углубляем до внутренностей.</p>
   </div>
 
-  <footer>Автономный файл · системные шрифты · работает полностью оффлайн</footer>
+  <div class="banner h-info rv" style="margin-top:22px">
+    <div class="b-t">Ключевой вывод: учите переносимое ядро, а не вендорские обёртки</div>
+    <p>Открытое ядро у всех гигантов одинаковое: <b>Kafka, Flink / Spark, ClickHouse, Greenplum, S3 / Iceberg, Trino, Airflow, K8s</b>. Проприетарные надстройки дома не учат — они осваиваются на месте за пару недель поверх базы. Именно это даёт универсальность.</p>
+    <div class="lock-row">
+      <span class="lock-chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/></svg>YT / YQL — Яндекс</span>
+      <span class="lock-chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/></svg>Platform V — Сбер</span>
+      <span class="lock-chip"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/></svg>Unicorn / TEDI — Т-Банк</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 · МАТРИЦА ПРИОРИТЕТОВ ================= -->
+<section id="s3" data-sec="Матрица приоритетов" class="h-deep" style="--h:var(--deep);--hi:var(--deep-ink)">
+  <div class="sec-head rv"><span class="sec-num">03</span><h2>Матрица приоритетов</h2></div>
+  <p class="lead rv">Четыре уровня обращения с навыком: <b>глубоко</b> (ваша ценность), <b>рабочий уровень</b> (обвязка), <b>поверхностно + делегировать AI</b> (рутина), <b>заморозить</b> (не даёт ни оффера, ни мобильности). Шкала глубины — сколько «внутренностей» вы обязаны объяснять на собеседовании.</p>
+
+  <!-- ГЛУБОКО -->
+  <div class="lane h-deep rv">
+    <div class="lane-head"><span class="lane-dot"></span><h3>Глубоко</h3><span class="lane-tag">🔴 три зоны · за это платят</span></div>
+    <div class="deep-grid rv-group">
+      <article class="card pr-card h-stream" id="peak-stream" style="--accent:var(--stream)">
+        <div class="pr-head">
+          <span class="pr-ic"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M11 2 5 11h4l-1 7 7-10h-4l0-6z"/></svg></span>
+          <div><h4>Пик №1 · Стриминг</h4><span class="pr-sub">Kafka / Flink / CDC</span></div>
+          <span class="gauge" title="Глубина 4 из 4"><span class="g-l">4/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--stream)"/><rect x="18" width="15" height="8" rx="2" fill="var(--stream)"/><rect x="36" width="15" height="8" rx="2" fill="var(--stream)"/><rect x="54" width="15" height="8" rx="2" fill="var(--stream)"/></svg></span>
+        </div>
+        <div class="pr-items">
+          <span class="tag hot h-stream"><b>Kafka internals</b>: репликация, ISR, идемпотентный producer, транзакции, consumer groups</span>
+          <span class="tag hot h-stream">сквозные <b>delivery-гарантии</b></span>
+          <span class="tag hot h-stream"><b>Debezium / CDC</b></span>
+          <span class="tag hot h-stream">Schema Registry + <b>Avro / Protobuf</b></span>
+          <span class="tag hot h-stream"><b>Flink</b>: event-time, watermarks, state, checkpoints, exactly-once sinks<sup class="cite" title="Flink: exactly-once, checkpoints, state">12</sup></span>
+          <span class="tag hot h-stream">стриминг в <b>Iceberg</b> и <b>ClickHouse</b></span>
+        </div>
+        <div class="pr-why"><span class="why-l">почему</span>Самая дефицитная ветка; ядро платформ Т-Банка и Яндекса.<sup class="cite" title="Инженерный блог Т-Банка">10</sup><sup class="cite" title="Вакансия DE DWH, Яндекс Финтех">31</sup></div>
+      </article>
+
+      <article class="card pr-card h-ai" id="peak-ai" style="--accent:var(--ai)">
+        <div class="pr-head">
+          <span class="pr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="5" cy="15" r="1.6" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="4.6" opacity=".6"/></svg></span>
+          <div><h4>Пик №2 · Данные для AI</h4><span class="pr-sub">RAG / векторы / качество</span></div>
+          <span class="gauge" title="Глубина 4 из 4"><span class="g-l">4/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--ai)"/><rect x="18" width="15" height="8" rx="2" fill="var(--ai)"/><rect x="36" width="15" height="8" rx="2" fill="var(--ai)"/><rect x="54" width="15" height="8" rx="2" fill="var(--ai)"/></svg></span>
+        </div>
+        <div class="pr-items">
+          <span class="tag hot h-ai">пайплайны <b>ingestion → chunking → embeddings → векторное хранилище</b> (Qdrant / pgvector / ClickHouse)</span>
+          <span class="tag hot h-ai"><b>инкрементальное обновление</b> индексов</span>
+          <span class="tag hot h-ai">дедупликация</span>
+          <span class="tag hot h-ai"><b>DQ и eval-датасеты</b> для RAG</span>
+          <span class="tag hot h-ai">концепция <b>feature store</b></span>
+          <span class="tag hot h-ai">LLM-API (GigaChat / YandexGPT) и локальный serving (Ollama / vLLM) — <b>рабочий уровень</b></span>
+          <span class="tag hot h-ai">агенты / MCP — <b>концептуально</b></span>
+        </div>
+        <div class="pr-why"><span class="why-l">почему</span>Вы <b>DE для AI, а не ML-инженер</b>: математика и обучение моделей — не ваша зона.</div>
+      </article>
+
+      <article class="card pr-card h-info" style="--accent:var(--info)">
+        <div class="pr-head">
+          <span class="pr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.5 17 6.5 10 10.5 3 6.5Z"/><path d="M3 10.5 10 14.5 17 10.5"/><path d="M3 14 10 18 17 14"/></svg></span>
+          <div><h4>Общее ядро</h4><span class="pr-sub">SQL / ClickHouse / Spark / DQ</span></div>
+          <span class="gauge" title="Глубина 4 из 4"><span class="g-l">4/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--info)"/><rect x="18" width="15" height="8" rx="2" fill="var(--info)"/><rect x="36" width="15" height="8" rx="2" fill="var(--info)"/><rect x="54" width="15" height="8" rx="2" fill="var(--info)"/></svg></span>
+        </div>
+        <div class="pr-items">
+          <span class="tag hot h-info"><b>SQL + моделирование данных</b></span>
+          <span class="tag hot h-info"><b>ClickHouse internals</b>: MergeTree, ORDER BY, MV, партиции</span>
+          <span class="tag hot h-info"><b>Spark / Iceberg / S3</b>: shuffle, skew, compaction, small files, каталоги</span>
+          <span class="tag hot h-info"><b>data quality / contracts / lineage</b></span>
+          <span class="tag hot h-info"><b>system design</b></span>
+        </div>
+        <div class="pr-why"><span class="why-l">почему</span>ClickHouse — <b>главный пробел</b> вашего стека относительно вакансий гигантов<sup class="cite" title="Вакансия DE DWH, Яндекс Финтех">31</sup>; DQ и контракты уже в проде у Т-Банка.<sup class="cite" title="Инженерный блог Т-Банка">10</sup></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- РАБОЧИЙ УРОВЕНЬ -->
+  <div class="lane h-work rv">
+    <div class="lane-head"><span class="lane-dot"></span><h3>Рабочий уровень</h3><span class="lane-tag">🟠 обвязка платформы</span></div>
+    <article class="card pr-card">
+      <div class="pr-head">
+        <span class="pr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.5 4.5l2 2M13.5 13.5l2 2M15.5 4.5l-2 2M6.5 13.5l-2 2"/><circle cx="10" cy="10" r="3.2"/></svg></span>
+        <div><h4>Инфраструктура и инструментарий</h4><span class="pr-sub">уверенно пользоваться, не углубляться заново</span></div>
+        <span class="gauge" title="Глубина 2 из 4"><span class="g-l">2/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--work)"/><rect x="18" width="15" height="8" rx="2" fill="var(--work)"/><rect x="36" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="54" width="15" height="8" rx="2" fill="var(--line2)"/></svg></span>
+      </div>
+      <div class="pr-items">
+        <span class="tag hot h-work"><b>K8s + Helm + CI/CD</b></span>
+        <span class="tag hot h-work"><b>dbt</b></span>
+        <span class="tag hot h-work"><b>Trino</b></span>
+        <span class="tag hot h-work">Prometheus / Grafana / <b>OpenLineage</b></span>
+        <span class="tag hot h-work">Greenplum → следить за <b>Greengage / Cloudberry</b></span>
+      </div>
+      <div class="pr-why"><span class="why-l">почему</span>Инфраструктурная обвязка платформы; Greenplum <b>держать, не углублять заново</b>.</div>
+    </article>
+  </div>
+
+  <!-- ПОВЕРХНОСТНО -->
+  <div class="lane h-surf rv">
+    <div class="lane-head"><span class="lane-dot"></span><h3>Поверхностно + делегировать AI</h3><span class="lane-tag">🟡 рутина · генерирует AI</span></div>
+    <article class="card pr-card">
+      <div class="pr-head">
+        <span class="pr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5 3 10l4 5M13 5l4 5-4 5"/></svg></span>
+        <div><h4>Бойлерплейт и синтаксис</h4><span class="pr-sub">ваша роль — семантика и проверка результата</span></div>
+        <span class="gauge" title="Глубина 1 из 4"><span class="g-l">1/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--surf)"/><rect x="18" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="36" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="54" width="15" height="8" rx="2" fill="var(--line2)"/></svg></span>
+      </div>
+      <div class="pr-items">
+        <span class="tag">DAG'и и dbt-модели <b>по образцу</b></span>
+        <span class="tag">конфиги: Docker / Helm / K8s / Terraform</span>
+        <span class="tag">коннекторы и API-обвязка</span>
+        <span class="tag">тесты-скаффолдинг</span>
+        <span class="tag">дашборды Superset</span>
+        <span class="tag">Polars / DuckDB для локальных задач</span>
+        <span class="tag">синтаксис новых инструментов</span>
+      </div>
+      <div class="pr-why"><span class="why-l">почему</span>Код перестал быть дефицитом; ваша ценность — <b>семантика и проверка результата</b>.</div>
+    </article>
+  </div>
+
+  <!-- ЗАМОРОЗИТЬ -->
+  <div class="lane h-freeze rv">
+    <div class="lane-head"><span class="lane-dot"></span><h3>Заморозить / списать</h3><span class="lane-tag">⚪ не даёт оффера и мобильности</span></div>
+    <article class="card pr-card frozen">
+      <div class="pr-head">
+        <span class="pr-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 2v16M3.5 6l13 8M16.5 6l-13 8M10 2l-2 2.5M10 2l2 2.5M10 18l-2-2.5M10 18l2-2.5"/></svg></span>
+        <div><h4>Наследие</h4><span class="pr-sub">поддержка там, где уже работает — и всё</span></div>
+        <span class="gauge" title="Глубина 0 из 4"><span class="g-l">0/4</span><svg width="70" height="8" viewBox="0 0 70 8"><rect x="0" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="18" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="36" width="15" height="8" rx="2" fill="var(--line2)"/><rect x="54" width="15" height="8" rx="2" fill="var(--line2)"/></svg></span>
+      </div>
+      <div class="pr-items">
+        <span class="tag">VBA</span>
+        <span class="tag keep">Power BI / DAX / M / Power Pivot — <b>только поддержка</b></span>
+        <span class="tag">HDFS / Hive / MapReduce глубоко</span>
+        <span class="tag">старый Spark Streaming (DStreams)</span>
+        <span class="tag">Scala ради Scala</span>
+        <span class="tag">NoSQL «вширь»</span>
+        <span class="tag">GUI-ETL</span>
+      </div>
+      <div class="pr-why"><span class="why-l">почему</span>Не даёт <b>ни оффера, ни мобильности</b>. Время сюда не инвестировать.</div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= 04 · ДОМАШНИЙ ПОЛИГОН ================= -->
+<section id="s4" data-sec="Домашний полигон" class="h-ok" style="--h:var(--ok);--hi:var(--ok-ink)">
+  <div class="sec-head rv"><span class="sec-num">04</span><h2>Домашний полигон: миниатюра платформы гиганта в Docker</h2></div>
+  <p class="lead rv">Не разрозненные туториалы, а <b>одна эволюционирующая платформа</b>, повторяющая архитектуру Т-Банка.<sup class="cite" title="Инженерный блог Т-Банка: платформа данных">10</sup> Это не план обучения, а целевая картина: модули собираются в любом порядке через <b>compose-профили</b>. Всё сразу не запускайте — RAM. Переключайте профили below: схема, оценка памяти и команда обновляются живьём.</p>
+
+  <div class="lab-grid">
+    <div class="lab-left">
+      <div class="card lab-fig grid-bg rv">
+        <div class="lab-svg-wrap">
+          <svg id="labSvg" viewBox="0 0 1000 584" role="img" aria-label="Интерактивная архитектура полигона: Postgres → Debezium → Kafka → Flink → ClickHouse, Iceberg, Qdrant; Airflow, Spark, Trino, Superset, RAG, DQ и наблюдаемость"></svg>
+        </div>
+        <div class="scroll-hint">⟷ схему можно скроллить по горизонтали · клик по узлу — модуль и эксперименты</div>
+      </div>
+
+      <div class="controls rv" aria-label="Панель управления полигоном">
+        <div class="ctl-l">Compose-профили · клик — включить / выключить</div>
+        <div class="pf-row" id="profileChips" role="group" aria-label="Профили полигона"></div>
+
+        <div class="ctl-row">
+          <div class="ctl-block">
+            <div class="ctl-l" style="margin:0">RAM хоста</div>
+            <div class="seg" id="capSeg" role="group" aria-label="Объём RAM хоста">
+              <button data-cap="8">8 ГБ</button><button data-cap="16" class="active">16 ГБ</button><button data-cap="32">32 ГБ</button><button data-cap="64">64 ГБ</button>
+            </div>
+          </div>
+          <div class="ctl-block">
+            <div class="ctl-l" style="margin:0">Пресеты</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="preset-btn" data-preset="min">Минимум пиков</button>
+              <button class="preset-btn" data-preset="lake">Lakehouse-день</button>
+              <button class="preset-btn" data-preset="all">Всё ⚠</button>
+              <button class="preset-btn" data-preset="off">Всё выкл</button>
+            </div>
+          </div>
+          <div class="ctl-block">
+            <div class="ctl-l" style="margin:0">Анимация</div>
+            <button class="icon-btn h-ok" id="motionBtn" aria-pressed="true" style="--h:var(--ok)">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4h3.4v12H5zM11.6 4H15v12h-3.4z"/></svg>
+              <span id="motionLabel">Потоки текут</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ram-wrap">
+          <div class="ram-top"><span class="ctl-l" style="margin:0">Оценка потребления RAM</span><span id="ramText">—</span></div>
+          <div class="ram-track"><div id="ramFill"></div></div>
+          <div id="ramNote"></div>
+          <div class="ram-hint">Оценка грубая, зависит от образов и нагрузки. Локальная LLM (Ollama + модель) — плюс ≈ 4–8 ГБ сверх профиля AI.</div>
+        </div>
+
+        <div class="cmd-row">
+          <div class="cmd-box"><span class="c-dollar">$</span><code id="cmdCode"></code></div>
+          <button id="copyBtn" aria-label="Скопировать команду docker compose">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>
+            Копировать
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod-cards rv-group" id="modCards">
+      <article class="mod-card h-stream" data-mod="streaming" id="mod-streaming">
+        <button class="mod-head" data-mod="streaming" aria-pressed="false">
+          <span class="mod-ic" data-ic="bolt"></span>
+          <span class="mod-tt"><b>Стриминг-ядро</b><code>Postgres → Debezium → Kafka → Flink</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li><b>Убить брокер / taskmanager</b> и доказать отсутствие потерь и дублей.</li>
+          <li><b>Event-time против processing-time</b>: watermarks на живом потоке.</li>
+          <li>Замер <b>p95-задержки</b> и <b>consumer lag</b> под нагрузкой.</li>
+        </ul>
+      </article>
+
+      <article class="mod-card h-info" data-mod="serving" id="mod-serving">
+        <button class="mod-head" data-mod="serving" aria-pressed="false">
+          <span class="mod-ic" data-ic="bars"></span>
+          <span class="mod-tt"><b>Serving · ClickHouse</b><code>MergeTree · ORDER BY · MV · Kafka engine</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li>Подбор <b>ORDER BY / партиций</b>, материализованные представления, вставка из Kafka / Flink.</li>
+          <li><b>Ускорение витрины в N раз</b> — с цифрами до / после.</li>
+        </ul>
+      </article>
+
+      <article class="mod-card h-ok" data-mod="lakehouse" id="mod-lakehouse">
+        <button class="mod-head" data-mod="lakehouse" aria-pressed="false">
+          <span class="mod-ic" data-ic="layers"></span>
+          <span class="mod-tt"><b>Lakehouse</b><code>MinIO + Iceberg + Spark + Trino</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li><b>Upsert'ы</b>, schema evolution <b>без даунтайма</b>, time travel.</li>
+          <li><b>Compaction</b> и борьба с <b>small files</b> — с метриками.</li>
+        </ul>
+      </article>
+
+      <article class="mod-card h-amber" data-mod="batch" id="mod-batch">
+        <button class="mod-head" data-mod="batch" aria-pressed="false">
+          <span class="mod-ic" data-ic="dag"></span>
+          <span class="mod-tt"><b>Batch · DQ</b><code>Airflow + dbt + Soda / GX</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li><b>Инкрементальные модели</b>, контрактные тесты, CI на изменения.</li>
+          <li><b>Сломать схему источника</b> — показать, что DQ ловит это <b>до витрины</b>.</li>
+        </ul>
+      </article>
+
+      <article class="mod-card h-ai" data-mod="ai" id="mod-ai">
+        <button class="mod-head" data-mod="ai" aria-pressed="false">
+          <span class="mod-ic" data-ic="chat"></span>
+          <span class="mod-tt"><b>AI-контур</b><code>Python-ingestion → Qdrant → FastAPI RAG</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li><b>Инкрементальное обновление индекса</b> при изменении документов, дедупликация.</li>
+          <li><b>Мини-eval</b>: как качество данных меняет качество ответов.</li>
+          <li>LLM: GigaChat / YandexGPT API или локальная <b>Ollama</b>.</li>
+        </ul>
+      </article>
+
+      <article class="mod-card h-vio" data-mod="observability" id="mod-observability">
+        <button class="mod-head" data-mod="observability" aria-pressed="false">
+          <span class="mod-ic" data-ic="pulse"></span>
+          <span class="mod-tt"><b>Наблюдаемость</b><code>Prometheus / Grafana · OpenLineage / Marquez</code></span>
+          <span class="pstate" data-ps>…</span>
+        </button>
+        <ul class="exp">
+          <li><b>Lineage</b> от источника до витрины — сквозная карта происхождения.</li>
+          <li><b>SLO на свежесть данных</b> и алерты на его нарушение.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <div class="lab-notes">
+    <div class="banner h-ai rv" style="--h:var(--ai);--hi:var(--ai-ink)">
+      <div class="b-t">Принцип работы с полигоном</div>
+      <p><b>Конфиги и бойлерплейт генерирует AI, а вы владеете семантикой и можете объяснить каждое решение.</b> Ценность для собеседования — не «развернул Kafka», а «уронил брокер под нагрузкой, вот почему данные не задвоились, вот цифры». Каждый такой эксперимент — готовая история для system design секции.<sup class="cite" title="System design секция собеседования">41</sup></p>
+    </div>
+    <div class="banner h-work rv" style="--h:var(--work);--hi:var(--work-ink)">
+      <div class="b-t">Greenplum дома можно не поднимать</div>
+      <p>Тяжёлый в Docker, а на работе он у вас есть — <b>его роль в полигоне сыграет Postgres</b>. Держите Greenplum в матрице на рабочем уровне и следите за Greengage / Cloudberry.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 · ФОНОВЫЕ ТРЕКИ ================= -->
+<section id="s5" data-sec="Фоновые треки" class="h-amber" style="--h:var(--amber);--hi:var(--amber-ink)">
+  <div class="sec-head rv"><span class="sec-num">05</span><h2>Фоновые треки: режим, а не план</h2></div>
+  <p class="lead rv">Три процесса идут параллельно полигону и не требуют отдельных «спринтов обучения». Их задача — <b>не дать глубине оторваться от рынка</b>.</p>
+
+  <div class="tracks-grid">
+    <div class="track-cards rv-group">
+      <article class="card track-card h-deep" style="--h:var(--deep);--hi:var(--deep-ink)">
+        <span class="track-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5 3 10l4 5M13 5l4 5-4 5M11 3.5 9 16.5"/></svg></span>
+        <div class="track-body">
+          <h3>Собеседовательная готовность <span class="cadence">понемногу · регулярно</span></h3>
+          <p>SQL / Python-лайвкодинг и алгоритмы — понемногу, но регулярно. Для Яндекса алгоритмическая секция <b>обязательна</b>.<sup class="cite" title="Яндекс: алгоритмическая секция собеседования">47</sup> Это отдельный от стека навык — <b>он не появится сам от полигона</b>.</p>
+        </div>
+      </article>
+
+      <article class="card track-card h-stream" style="--h:var(--stream);--hi:var(--stream-ink)">
+        <span class="track-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5" opacity=".6"/><path d="M10 10 15 5"/><circle cx="13.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+        <div class="track-body">
+          <h3>Радар рынка <span class="cadence">в фоне</span></h3>
+          <p>Инженерные блоги целевых компаний на Хабре — <b>Т-Банк, Авито, Яндекс</b>. Одновременно источник архитектурных решений для полигона и понимание, <b>кого они ищут</b>.</p>
+        </div>
+      </article>
+
+      <article class="card track-card h-vio" style="--h:var(--vio);--hi:var(--vio-ink)">
+        <span class="track-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7"/><path d="M16.5 2.5v3.3h-3.3"/><path d="M10 6.5V10l2.5 1.5"/></svg></span>
+        <div class="track-body">
+          <h3>Пересмотр раз в полгода <span class="cadence">каждые 6 мес</span></h3>
+          <p>Вакансии целевых компаний + релизы ключевых технологий. <b>Корректируете матрицу приоритетов, а не учите всё подряд.</b></p>
+          <div style="margin-top:9px">
+            <span class="tag hot h-vio">Greengage / Cloudberry</span><span class="tag hot h-vio">Iceberg v3</span><span class="tag hot h-vio">Flink 2.x</span><span class="tag hot h-vio">Kafka 4.x · KRaft</span><span class="tag hot h-vio">Spark 4</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="card radar-card grid-bg rv">
+      <h3>Радар полугодового пересмотра</h3>
+      <svg viewBox="0 0 420 360" role="img" aria-label="Радар: релизы по внешнему кольцу, вакансии по среднему, инженерные блоги по внутреннему">
+        <defs>
+          <linearGradient id="sweep-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--stream)" stop-opacity=".55"/><stop offset="1" stop-color="var(--stream)" stop-opacity="0"/></linearGradient>
+        </defs>
+        <circle cx="210" cy="180" r="140" fill="none" stroke="var(--line2)"/>
+        <circle cx="210" cy="180" r="95" fill="none" stroke="var(--line)"/>
+        <circle cx="210" cy="180" r="45" fill="none" stroke="var(--line)"/>
+        <line x1="70" y1="180" x2="350" y2="180" stroke="var(--line)"/>
+        <line x1="210" y1="40" x2="210" y2="320" stroke="var(--line)"/>
+        <g class="radar-sweep">
+          <path d="M210,180 L210,40 A140,140 0 0 1 280,58.8 Z" fill="url(#sweep-g)"/>
+          <animateTransform attributeName="transform" type="rotate" from="0 210 180" to="360 210 180" dur="9s" repeatCount="indefinite"/>
+        </g>
+        <circle cx="210" cy="180" r="3" fill="var(--ink)"/>
+        <!-- блипы: релизы -->
+        <g><circle cx="210" cy="40" r="3" fill="var(--stream)"/><circle class="blip-pulse" cx="210" cy="40" r="3" fill="none" stroke="var(--stream)"><animate attributeName="r" values="3;9" dur="2.6s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle><text class="blip-l" x="210" y="26" text-anchor="middle">Kafka 4.x · KRaft</text></g>
+        <g><circle cx="324.7" cy="99.7" r="3" fill="var(--info)"/><circle class="blip-pulse" cx="324.7" cy="99.7" r="3" fill="none" stroke="var(--info)"><animate attributeName="r" values="3;9" dur="2.6s" begin="-.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="-.5s" repeatCount="indefinite"/></circle><text class="blip-l" x="332" y="96">Flink 2.x</text></g>
+        <g><circle cx="347.9" cy="204.3" r="3" fill="var(--work)"/><circle class="blip-pulse" cx="347.9" cy="204.3" r="3" fill="none" stroke="var(--work)"><animate attributeName="r" values="3;9" dur="2.6s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="-1s" repeatCount="indefinite"/></circle><text class="blip-l" x="355" y="208">Spark 4</text></g>
+        <g><circle cx="280" cy="301.2" r="3" fill="var(--ok)"/><circle class="blip-pulse" cx="280" cy="301.2" r="3" fill="none" stroke="var(--ok)"><animate attributeName="r" values="3;9" dur="2.6s" begin="-1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="-1.5s" repeatCount="indefinite"/></circle><text class="blip-l" x="286" y="316">Iceberg v3</text></g>
+        <g><circle cx="140" cy="301.2" r="3" fill="var(--vio)"/><circle class="blip-pulse" cx="140" cy="301.2" r="3" fill="none" stroke="var(--vio)"><animate attributeName="r" values="3;9" dur="2.6s" begin="-2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2.6s" begin="-2s" repeatCount="indefinite"/></circle><text class="blip-l" x="134" y="316" text-anchor="end">Greengage · Cloudberry</text></g>
+        <!-- вакансии -->
+        <g><circle cx="115.4" cy="171.7" r="3" fill="var(--amber)"/><circle class="blip-pulse" cx="115.4" cy="171.7" r="3" fill="none" stroke="var(--amber)"><animate attributeName="r" values="3;8" dur="3s" begin="-.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="3s" begin="-.8s" repeatCount="indefinite"/></circle><text class="blip-l" x="108" y="168" text-anchor="end">вакансии</text></g>
+        <!-- блоги -->
+        <g><circle cx="181.1" cy="145.5" r="3" fill="var(--ai)"/><circle class="blip-pulse" cx="181.1" cy="145.5" r="3" fill="none" stroke="var(--ai)"><animate attributeName="r" values="3;8" dur="3s" begin="-1.9s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="3s" begin="-1.9s" repeatCount="indefinite"/></circle><text class="blip-l" x="172" y="142" text-anchor="end">блоги Хабр</text></g>
+      </svg>
+      <div class="radar-legend">внешнее кольцо — релизы<br>среднее — вакансии целевых компаний<br>внутреннее — инженерные блоги</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 · РЕЗЮМЕ ================= -->
+<section id="s6" data-sec="Резюме" class="h-vio" style="--h:var(--vio);--hi:var(--vio-ink)">
+  <div class="sec-head rv"><span class="sec-num">06</span><h2>Резюме: эволюция, а не переучивание</h2></div>
+  <p class="lead rv">Вы <b>не меняете профессию и не переучиваетесь</b>. Траектория — надстройка над тем, что уже работает.</p>
+
+  <div class="traj rv-group">
+    <div class="traj-step h-ok" style="--h:var(--ok);--hi:var(--ok-ink)">
+      <div class="ts-n">Шаг 00 · есть</div><div class="ts-t">Ядро платформы</div>
+      <span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Spark</span><span class="tag">Kafka</span><span class="tag">Airflow</span><span class="tag">Greenplum</span><span class="tag">S3</span>
+    </div>
+    <div class="traj-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg></div>
+    <div class="traj-step h-deep" style="--h:var(--deep);--hi:var(--deep-ink)">
+      <div class="ts-n">Шаг 01 · добавить</div><div class="ts-t">Закрыть пробелы</div>
+      <span class="tag hot h-deep"><b>+ ClickHouse</b></span><span class="tag hot h-deep"><b>+ Flink</b></span><span class="tag hot h-deep">+ Iceberg · CDC</span>
+    </div>
+    <div class="traj-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg></div>
+    <div class="traj-step h-stream" style="--h:var(--stream);--hi:var(--stream-ink)">
+      <div class="ts-n">Шаг 02 · углубить</div><div class="ts-t">До internals</div>
+      <span class="tag hot h-stream">Kafka · Spark · SQL → internals</span><span class="tag hot h-stream">DQ · контракты · lineage</span><span class="tag hot h-stream">system design</span>
+    </div>
+    <div class="traj-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l8 8-8 8"/></svg></div>
+    <div class="traj-step h-ai" style="--h:var(--ai);--hi:var(--ai-ink)">
+      <div class="ts-n">Шаг 03 · надстроить</div><div class="ts-t">AI-контур</div>
+      <span class="tag hot h-ai">ingestion → embeddings → vectors</span><span class="tag hot h-ai">RAG · eval</span><span class="tag hot h-ai">feature store</span>
+    </div>
+  </div>
+
+  <div class="result-card rv">
+    <div>
+      <div class="rc-t">Инженер платформы данных</div>
+      <div class="rc-s">Профиль, который подходит и банку, и телекому, и Яндексу.</div>
+    </div>
+    <div class="result-tags">
+      <span class="chip h-ok"><span class="cdot"></span>Банки</span>
+      <span class="chip h-info"><span class="cdot"></span>Телеком</span>
+      <span class="chip h-deep"><span class="cdot"></span>Яндекс</span>
+      <span class="chip h-ai"><span class="cdot"></span>Стриминг + AI-данные — редкая комбинация</span>
+    </div>
+  </div>
+
+  <blockquote class="final-quote rv">
+    Спокойный темп здесь <b>не минус</b>: глубина, в отличие от ширины, быстро не набирается, — а именно она у вас в дефиците относительно целевых вакансий. К существующему ядру добавить ClickHouse и Flink, углубить Kafka / Spark / SQL до уровня internals и надстроить AI-контур — <b>и редкая комбинация «стриминг + данные для AI» начинает работать на вас</b>.
+  </blockquote>
+</section>
 
 </main>
 
+<footer>
+  <div class="foot-in">
+    <div class="foot-meta">
+      <span class="tag"><b>1</b> HTML-файл</span><span class="tag"><b>0</b> зависимостей</span><span class="tag">полностью offline</span><span class="tag">системные шрифты</span><span class="tag">тёмная / светлая тема</span>
+    </div>
+    <p class="foot-note">Надстрочные числа (например, <sup class="cite" title="Пример маркера источника">10</sup>) — указатели на источники исходной стратегической записки: инженерные блоги, вакансии и документацию. Наведите курсор на маркер, чтобы увидеть контекст. · Стратегия 2026.</p>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="Наверх">
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4 10l6-6 6 6"/></svg>
+</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
-(function () {
-  var root = document.documentElement;
-  var btn = document.getElementById('themeToggle');
-  var icon = document.getElementById('themeIcon');
-  var label = document.getElementById('themeLabel');
+(function(){
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var SVGNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,parent){var e=document.createElementNS(SVGNS,tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function apply(theme) {
-    root.setAttribute('data-theme', theme);
-    if (theme === 'dark') { icon.textContent = '☀️'; label.textContent = 'Светлая'; }
-    else { icon.textContent = '🌙'; label.textContent = 'Тёмная'; }
-    try { localStorage.setItem('de-roadmap-theme', theme); } catch (e) {}
-  }
+/* ---------- ТЕМА ---------- */
+var themeBtn=$('#themeBtn'),themeLabel=$('#themeLabel'),themeIco=$('#themeIco'),metaTheme=$('#metaTheme');
+var ICON_SUN='<circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/>';
+var ICON_MOON='<path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z"/>';
+function applyTheme(t,animate){
+  var root=document.documentElement;
+  if(animate){root.classList.add('theming');setTimeout(function(){root.classList.remove('theming')},480);}
+  root.setAttribute('data-theme',t);
+  try{localStorage.setItem('tde-theme',t)}catch(e){}
+  var dark=t==='dark';
+  themeLabel.textContent=dark?'Светлая':'Тёмная';
+  themeBtn.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');
+  themeIco.innerHTML=dark?ICON_SUN:ICON_MOON;
+  themeIco.style.color=dark?'var(--amber)':'var(--vio)';
+  metaTheme.setAttribute('content',dark?'#070b15':'#eef1f7');
+}
+applyTheme(document.documentElement.getAttribute('data-theme')||'dark',false);
+themeBtn.addEventListener('click',function(){
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+});
 
-  var saved = null;
-  try { saved = localStorage.getItem('de-roadmap-theme'); } catch (e) {}
-  if (saved === 'light' || saved === 'dark') apply(saved);
-  else apply('dark');
+/* ---------- ТОСТ ---------- */
+var toast=$('#toast'),toastTimer=null;
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},2200);}
 
-  btn.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    apply(next);
+/* ---------- ПРОГРЕСС + КНОПКА НАВЕРХ ---------- */
+var progress=$('#progress'),toTop=$('#toTop'),ticking=false;
+function onScroll(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+    var h=document.documentElement,max=h.scrollHeight-window.innerHeight;
+    var p=max>0?(h.scrollTop||document.body.scrollTop)/max:0;
+    progress.style.transform='scaleX('+Math.min(1,Math.max(0,p))+')';
+    toTop.classList.toggle('show',(h.scrollTop||0)>600);
+    ticking=false;
   });
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'})});
+
+/* ---------- ИНДИКАТОР СЕКЦИИ ---------- */
+var secLabel=$('#secLabel'),secDot=$('#secDot');
+if('IntersectionObserver' in window){
+  var secIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        secLabel.textContent=en.target.getAttribute('data-sec');
+        var h=getComputedStyle(en.target).getPropertyValue('--h');
+        secDot.style.background=h;secDot.style.color=h;
+      }
+    });
+  },{rootMargin:'-42% 0px -52% 0px',threshold:0});
+  $$('section[data-sec]').forEach(function(s){secIO.observe(s)});
+}
+
+/* ---------- ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ ---------- */
+var rvEls=$$('.rv, .rv-group');
+if('IntersectionObserver' in window){
+  var rvIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');rvIO.unobserve(en.target);}});
+  },{threshold:.1,rootMargin:'0px 0px -7% 0px'});
+  rvEls.forEach(function(el){rvIO.observe(el)});
+}else{rvEls.forEach(function(el){el.classList.add('in')});}
+
+/* ---------- ПЕРЕХОДЫ ПИКОВ ИЗ T-СХЕМЫ ---------- */
+function jumpTo(id){var t=document.getElementById(id);if(t)t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});}
+[['tStream','peak-stream'],['tAi','peak-ai']].forEach(function(pair){
+  var g=document.getElementById(pair[0]);if(!g)return;
+  g.addEventListener('click',function(){jumpTo(pair[1])});
+  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpTo(pair[1]);}});
+});
+
+/* ---------- МАТРИЦА ОТКРЫТОГО ЯДРА ---------- */
+var CORE=[
+  {t:'Python / SQL',you:'have',yl:'✓ есть → internals',req:[1,1,1,1,1]},
+  {t:'Kafka',you:'have',yl:'✓ есть → internals',req:[1,1,0,0,0]},
+  {t:'Spark · Spark Streaming',you:'have',yl:'✓ есть → internals',req:[1,1,0,0,0]},
+  {t:'Greenplum / форки',you:'have',yl:'✓ есть',req:[1,1,0,0,1]},
+  {t:'Airflow',you:'have',yl:'✓ есть',req:[1,1,0,0,0]},
+  {t:'ClickHouse',you:'gap',yl:'▲ пробел → глубоко',req:[1,1,0,0,0],note:'главный пробел'},
+  {t:'Flink',you:'gap',yl:'▲ пробел → глубоко',req:[1,0,0,0,0]},
+  {t:'Debezium / CDC',you:'gap',yl:'▲ пробел → глубоко',req:[1,0,0,0,0]},
+  {t:'DQ / data contracts',you:'gap',yl:'▲ пробел → глубоко',req:[1,1,0,0,0]},
+  {t:'Данные для AI: векторы · RAG',you:'gap',yl:'▲ пик №2',req:[0,0,1,0,0]},
+  {t:'S3 + Iceberg',you:'part',yl:'◐ S3 ✓ · Iceberg ▲',req:[1,0,0,1,0]},
+  {t:'Trino',you:'work',yl:'◐ рабочий',req:[1,0,0,1,0]},
+  {t:'K8s + наблюдаемость',you:'work',yl:'◐ рабочий',req:[1,0,0,0,0]}
+];
+var coreBody=$('#coreBody');
+CORE.forEach(function(r){
+  var tr=document.createElement('tr');tr.setAttribute('data-you',r.you);
+  var td=document.createElement('td');td.className='tech';td.textContent=r.t;
+  if(r.note){var sn=document.createElement('span');sn.className='sub-note';sn.textContent=r.note;td.appendChild(sn);}
+  tr.appendChild(td);
+  r.req.forEach(function(q){
+    var c=document.createElement('td');
+    c.innerHTML=q?'<span class="dotreq" title="упомянуто в требованиях"></span>':'<span class="dashno">·</span>';
+    tr.appendChild(c);
+  });
+  var yc=document.createElement('td');
+  var chip=document.createElement('span');chip.className='you-chip you-'+r.you;chip.textContent=r.yl;
+  yc.appendChild(chip);tr.appendChild(yc);
+  coreBody.appendChild(tr);
+});
+var coreFilter='all';
+$$('#coreLegend .lg-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    coreFilter=btn.getAttribute('data-filter');
+    $$('#coreLegend .lg-btn').forEach(function(b){b.setAttribute('aria-pressed',b===btn?'true':'false')});
+    $$('#coreBody tr').forEach(function(tr){
+      var y=tr.getAttribute('data-you');
+      var match=coreFilter==='all'||y===coreFilter||(coreFilter==='mid'&&(y==='part'||y==='work'));
+      tr.classList.toggle('faded',!match);
+    });
+  });
+});
+var coreTable=$('#coreTable');
+coreTable.addEventListener('mouseover',function(e){
+  var cell=e.target.closest('td,th');if(!cell)return;
+  var idx=cell.cellIndex;
+  $$('#coreTable tr').forEach(function(tr){
+    Array.prototype.forEach.call(tr.cells,function(c,i){c.classList.toggle('colhl',i===idx&&idx>0&&idx<6)});
+  });
+});
+coreTable.addEventListener('mouseleave',function(){
+  $$('#coreTable .colhl').forEach(function(c){c.classList.remove('colhl')});
+});
+
+/* ---------- ИКОНКИ ---------- */
+var ICONS={
+  db:'<ellipse cx="10" cy="4.6" rx="6.5" ry="2.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 4.6v10.8c0 1.5 2.9 2.7 6.5 2.7s6.5-1.2 6.5-2.7V4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10c0 1.5 2.9 2.7 6.5 2.7s6.5-1.2 6.5-2.7" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  cdc:'<path d="M4 7.5a6.2 6.2 0 0 1 11-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.4 2.8v3.4H12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 12.5a6.2 6.2 0 0 1-11 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.6 17.2v-3.4H8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  kafka:'<circle cx="5" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="4.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="15.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9l6-3.6M7 11l6 3.6" stroke="currentColor" stroke-width="1.5"/>',
+  bolt:'<path d="M11 2 5 11h4l-1 7 7-10h-4l0-6z" fill="currentColor"/>',
+  bars:'<rect x="3.5" y="10" width="3.2" height="7" rx="1" fill="currentColor"/><rect x="8.4" y="6" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="13.3" y="3" width="3.2" height="14" rx="1" fill="currentColor"/>',
+  layers:'<path d="M10 2.5 17 6.5 10 10.5 3 6.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 10.5 10 14.5 17 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 14 10 18 17 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  vectors:'<circle cx="5" cy="5" r="1.6" fill="currentColor"/><circle cx="15" cy="4" r="1.6" fill="currentColor"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/><circle cx="16" cy="14" r="1.6" fill="currentColor"/><circle cx="5" cy="15" r="1.6" fill="currentColor"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/>',
+  spark:'<path d="M10 2v16M3 6l14 8M17 6 3 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  dag:'<circle cx="4.5" cy="4.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15.5" cy="4.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="15.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 4.5h7M5.5 6.5l3.4 7M14.5 6.5l-3.4 7" stroke="currentColor" stroke-width="1.4"/>',
+  lens:'<circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.2 13.2 17 17M6.5 8h5M6.5 10.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  pie:'<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3v7l5.4 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  funnel:'<path d="M3 4h14l-5 6v6l-4 2v-8L3 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  chat:'<path d="M3 4h14v9h-8l-3 3v-3H3V4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.5 6.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7.7-1.6z" fill="currentColor"/>',
+  shield:'<path d="M10 2 17 5v5c0 5-3 7.5-7 8.5C6 17.5 3 15 3 10V5l7-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 10l2.5 2.5L14 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  pulse:'<path d="M2 10h4l2-5 3 10 2-5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+$$('.mod-ic[data-ic]').forEach(function(sp){
+  var name=sp.getAttribute('data-ic');
+  sp.innerHTML='<svg viewBox="0 0 20 20">'+(ICONS[name]||'')+'</svg>';
+});
+
+/* ---------- ДАННЫЕ ПОЛИГОНА ---------- */
+var MODS={
+  streaming:{name:'Стриминг-ядро',hue:'stream',ram:[3,4]},
+  serving:{name:'Serving · ClickHouse',hue:'info',ram:[1,2]},
+  lakehouse:{name:'Lakehouse',hue:'ok',ram:[4,6]},
+  batch:{name:'Batch · DQ',hue:'amber',ram:[2,3]},
+  ai:{name:'AI-контур',hue:'ai',ram:[1,2]},
+  observability:{name:'Наблюдаемость',hue:'vio',ram:[1,2]}
+};
+var MOD_ORDER=['streaming','serving','lakehouse','batch','ai','observability'];
+var NODES=[
+  {id:'pg',x:24,y:48,w:136,h:60,t:'Postgres',s:'OLTP · источник',m:'streaming',ic:'db'},
+  {id:'debezium',x:204,y:48,w:176,h:60,t:'Debezium',s:'Kafka Connect · CDC',m:'streaming',ic:'cdc'},
+  {id:'kafka',x:424,y:48,w:180,h:60,t:'Kafka',s:'+ Schema Registry',m:'streaming',ic:'kafka'},
+  {id:'flink',x:648,y:48,w:156,h:60,t:'Flink',s:'state · event-time',m:'streaming',ic:'bolt'},
+  {id:'ingest',x:856,y:48,w:128,h:60,t:'Ingestion',s:'chunking · embed',m:'ai',ic:'funnel'},
+  {id:'ch',x:424,y:196,w:170,h:60,t:'ClickHouse',s:'RT-витрины',m:'serving',ic:'bars'},
+  {id:'ice',x:636,y:196,w:176,h:60,t:'Iceberg @ MinIO',s:'лейк · upsert',m:'lakehouse',ic:'layers'},
+  {id:'qdrant',x:856,y:196,w:128,h:60,t:'Qdrant',s:'векторы',m:'ai',ic:'vectors'},
+  {id:'airflow',x:204,y:344,w:176,h:60,t:'Airflow + dbt',s:'оркестрация',m:'batch',ic:'dag'},
+  {id:'spark',x:636,y:344,w:176,h:60,t:'Spark',s:'backfill · compaction',m:'lakehouse',ic:'spark'},
+  {id:'rag',x:856,y:344,w:128,h:60,t:'FastAPI RAG',s:'RAG · LLM API',m:'ai',ic:'chat'},
+  {id:'superset',x:204,y:492,w:150,h:60,t:'Superset',s:'BI · витрины',m:'batch',ic:'pie'},
+  {id:'trino',x:424,y:492,w:176,h:60,t:'Trino',s:'единый SQL',m:'lakehouse',ic:'lens'},
+  {id:'dq',x:24,y:344,w:150,h:60,t:'DQ',s:'dbt tests · Soda',m:'batch',ic:'shield'},
+  {id:'obs',x:24,y:492,w:150,h:60,t:'Observability',s:'metrics · lineage',m:'observability',ic:'pulse'}
+];
+var NODE_BY_ID={};NODES.forEach(function(n){NODE_BY_ID[n.id]=n});
+var EDGES=[
+  {a:'pg',b:'debezium',sa:'r',sb:'l',hue:'stream',kind:'flow'},
+  {a:'debezium',b:'kafka',sa:'r',sb:'l',hue:'stream',kind:'flow'},
+  {a:'kafka',b:'flink',sa:'r',sb:'l',hue:'stream',kind:'flow'},
+  {a:'flink',b:'ch',sa:'b',sb:'t',ta:.25,tb:.5,hue:'info',kind:'flow'},
+  {a:'flink',b:'ice',sa:'b',sb:'t',ta:.5,tb:.5,hue:'ok',kind:'flow'},
+  {a:'flink',b:'qdrant',sa:'b',sb:'t',ta:.8,tb:.25,hue:'ai',kind:'flow'},
+  {a:'ingest',b:'qdrant',sa:'b',sb:'t',ta:.5,tb:.7,hue:'ai',kind:'flow'},
+  {a:'qdrant',b:'rag',sa:'b',sb:'t',ta:.5,tb:.5,hue:'ai',kind:'flow'},
+  {a:'airflow',b:'spark',sa:'r',sb:'l',hue:'amber',kind:'flow'},
+  {a:'spark',b:'ch',sa:'t',sb:'b',ta:.2,tb:.8,hue:'info',kind:'flow'},
+  {a:'spark',b:'ice',sa:'t',sb:'b',ta:.6,tb:.5,hue:'ok',kind:'flow'},
+  {a:'ch',b:'trino',sa:'b',sb:'t',ta:.3,tb:.3,hue:'info',kind:'query'},
+  {a:'ice',b:'trino',sa:'b',sb:'t',ta:.15,tb:.8,hue:'ok',kind:'query',custom:'M662,256 C630,330 565,380 565,492'},
+  {a:'trino',b:'superset',sa:'l',sb:'r',hue:'vio',kind:'flow'},
+  {a:'dq',b:'airflow',sa:'r',sb:'l',hue:'freeze',kind:'rail'},
+  {a:'obs',b:'airflow',sa:'t',sb:'b',ta:.5,tb:.25,hue:'freeze',kind:'rail'},
+  {a:'dq',b:'obs',sa:'b',sb:'t',ta:.5,tb:.5,hue:'freeze',kind:'rail',noArrow:true}
+];
+function anchor(n,side,t){
+  t=(t==null)?.5:t;
+  if(side==='r')return[n.x+n.w,n.y+n.h*t];
+  if(side==='l')return[n.x,n.y+n.h*t];
+  if(side==='t')return[n.x+n.w*t,n.y];
+  return[n.x+n.w*t,n.y+n.h];
+}
+function edgePath(e){
+  if(e.custom)return e.custom;
+  var A=anchor(NODE_BY_ID[e.a],e.sa,e.ta),B=anchor(NODE_BY_ID[e.b],e.sb,e.tb);
+  var ax=A[0],ay=A[1],bx=B[0],by=B[1];
+  if(e.sa==='r'||e.sa==='l'){var dx=(bx-ax)*.5;return 'M'+ax+','+ay+' C'+(ax+dx)+','+ay+' '+(bx-dx)+','+by+' '+bx+','+by;}
+  var dy=(by-ay)*.5;return 'M'+ax+','+ay+' C'+ax+','+(ay+dy)+' '+bx+','+(by-dy)+' '+bx+','+by;
+}
+
+/* ---------- ПОСТРОЕНИЕ СХЕМЫ ---------- */
+var labSvg=$('#labSvg');
+var defs=svgEl('defs',null,labSvg);
+['stream','info','ok','ai','amber','vio','freeze'].forEach(function(h){
+  var m=svgEl('marker',{id:'arr-'+h,markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto'},defs);
+  var p=svgEl('path',{d:'M0,0 L8,4 L0,8 Z'},m);
+  p.setAttribute('class','h-'+h);p.setAttribute('fill','var(--h)');
+});
+var edgeEls=[];
+EDGES.forEach(function(e,i){
+  var d=edgePath(e);
+  var path=svgEl('path',{d:d,'class':'edge '+e.kind+' h-'+e.hue},labSvg);
+  if(!e.noArrow)path.setAttribute('marker-end','url(#arr-'+e.hue+')');
+  var dots=[];
+  if(e.kind!=='rail'&&!reduceMotion){
+    var len=path.getTotalLength();
+    var count=e.kind==='query'?1:(len>170?2:1);
+    var dur=e.kind==='query'?Math.min(12,Math.max(5,len/30)):Math.min(8,Math.max(2.6,len/60));
+    for(var k=0;k<count;k++){
+      var c=svgEl('circle',{r:e.kind==='query'?2.2:3,'class':'flow-dot h-'+e.hue},labSvg);
+      var am=svgEl('animateMotion',{dur:dur.toFixed(2)+'s',begin:(-(k*dur/count+i*.37)).toFixed(2)+'s',repeatCount:'indefinite',path:d},c);
+      dots.push(c);
+    }
+  }
+  edgeEls.push({e:e,path:path,dots:dots});
+});
+var nodeEls={};
+NODES.forEach(function(n){
+  var g=svgEl('g',{'class':'node h-'+MODS[n.m].hue,tabindex:0,role:'button','data-id':n.id,'aria-label':n.t+' — модуль «'+MODS[n.m].name+'». Клик: подсветить модуль'},labSvg);
+  g.innerHTML='<rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="12"/>'+
+    '<g class="ic" transform="translate('+(n.x+12)+','+(n.y+20)+')">'+ICONS[n.ic]+'</g>'+
+    '<text class="nt" x="'+(n.x+40)+'" y="'+(n.y+27)+'">'+n.t+'</text>'+
+    '<text class="ns" x="'+(n.x+40)+'" y="'+(n.y+44)+'">'+n.s+'</text>'+
+    '<title>'+n.t+' — '+MODS[n.m].name+' · клик: эксперименты модуля</title>';
+  g.addEventListener('click',function(){selectMod(n.m,true)});
+  g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectMod(n.m,true);}});
+  nodeEls[n.id]=g;
+});
+/* легенда схемы */
+var lg=svgEl('g',null,labSvg);
+lg.innerHTML='<line x1="636" y1="506" x2="676" y2="506" stroke="var(--info)" stroke-width="1.7"/><circle cx="656" cy="506" r="3" fill="var(--info)"/><text class="lg-t" x="684" y="510">поток данных — частицы</text>'+
+  '<line x1="636" y1="528" x2="676" y2="528" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="lg-t" x="684" y="532">запрос · SQL (Trino)</text>'+
+  '<line x1="636" y1="550" x2="676" y2="550" stroke="var(--freeze)" stroke-width="1.2" stroke-dasharray="2 5"/><text class="lg-t" x="684" y="554">сервисные рейки: DQ · lineage</text>';
+
+/* ---------- СОСТОЯНИЕ ПОЛИГОНА ---------- */
+var state={profiles:{streaming:true,serving:true,ai:true},capacity:16,motion:!reduceMotion,selected:null};
+var PRESETS={min:['streaming','serving','ai'],lake:['lakehouse','batch','observability'],all:MOD_ORDER.slice(),off:[]};
+var pfRow=$('#profileChips');
+MOD_ORDER.forEach(function(m){
+  var b=document.createElement('button');
+  b.className='pf-chip h-'+MODS[m].hue;
+  b.setAttribute('data-pf',m);b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="pf-dot"></span>'+MODS[m].name+' <span class="pf-ram">≈'+MODS[m].ram[0]+'–'+MODS[m].ram[1]+' ГБ</span>';
+  b.addEventListener('click',function(){state.profiles[m]=!state.profiles[m];renderLab();});
+  pfRow.appendChild(b);
+});
+function selectMod(m,scroll){
+  state.selected=(state.selected===m)?null:m;
+  renderLab();
+  if(state.selected&&scroll){
+    var card=document.getElementById('mod-'+m);
+    if(card)card.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  }
+}
+$$('.mod-head').forEach(function(h){
+  h.addEventListener('click',function(){selectMod(h.getAttribute('data-mod'),false)});
+});
+$$('#capSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.capacity=parseInt(b.getAttribute('data-cap'),10);
+    $$('#capSeg button').forEach(function(x){x.classList.toggle('active',x===b)});
+    renderLab();
+  });
+});
+$$('.preset-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    var list=PRESETS[b.getAttribute('data-preset')]||[];
+    state.profiles={};list.forEach(function(m){state.profiles[m]=true});
+    renderLab();
+    if(b.getAttribute('data-preset')==='all')showToast('Все профили включены — смотрите на шкалу RAM ⚠');
+  });
+});
+var motionBtn=$('#motionBtn'),motionLabel=$('#motionLabel');
+motionBtn.addEventListener('click',function(){
+  state.motion=!state.motion;renderLab();
+});
+
+/* ---------- РЕНДЕР ПОЛИГОНА ---------- */
+var ramFill=$('#ramFill'),ramText=$('#ramText'),ramNote=$('#ramNote'),cmdCode=$('#cmdCode'),copyBtn=$('#copyBtn');
+var lastCmd='';
+function nodeStateVal(n){
+  if(!state.profiles[n.m])return 0;
+  if(state.selected&&state.selected!==n.m)return 1;
+  if(state.selected===n.m)return 3;
+  return 2;
+}
+function renderLab(){
+  NODES.forEach(function(n){
+    var g=nodeEls[n.id],v=nodeStateVal(n);
+    g.classList.toggle('off',v===0&&!state.selected);
+    g.classList.toggle('sel-off',v===0&&state.selected===n.m);
+    g.classList.toggle('dim',v===1);
+    g.classList.toggle('hl',v===3);
+  });
+  edgeEls.forEach(function(rec){
+    var va=nodeStateVal(NODE_BY_ID[rec.e.a]),vb=nodeStateVal(NODE_BY_ID[rec.e.b]);
+    var v=Math.min(va,vb);
+    rec.path.classList.toggle('off',v===0);
+    rec.path.classList.toggle('dim',v===1);
+    rec.path.classList.toggle('hl',v===3);
+    var show=v>=2&&state.motion;
+    rec.dots.forEach(function(d){d.style.display=show?'':'none'});
+  });
+  labSvg.classList.toggle('no-motion',!state.motion);
+  motionBtn.setAttribute('aria-pressed',state.motion?'true':'false');
+  motionLabel.textContent=state.motion?'Потоки текут':'Пауза';
+  motionBtn.querySelector('svg').innerHTML=state.motion?'<path d="M5 4h3.4v12H5zM11.6 4H15v12h-3.4z"/>':'<path d="M6 4l10 6-10 6z"/>';
+  /* чипы профилей */
+  $$('.pf-chip').forEach(function(b){
+    b.setAttribute('aria-pressed',state.profiles[b.getAttribute('data-pf')]?'true':'false');
+  });
+  /* карточки модулей */
+  MOD_ORDER.forEach(function(m){
+    var card=document.getElementById('mod-'+m);if(!card)return;
+    card.classList.toggle('selected',state.selected===m);
+    var head=card.querySelector('.mod-head');head.setAttribute('aria-pressed',state.selected===m?'true':'false');
+    var ps=card.querySelector('[data-ps]'),on=!!state.profiles[m];
+    ps.className='pstate '+(on?'on':'off');ps.textContent=on?'● вкл':'○ выкл';
+  });
+  /* RAM */
+  var lo=0,hi=0,active=MOD_ORDER.filter(function(m){return state.profiles[m]});
+  active.forEach(function(m){lo+=MODS[m].ram[0];hi+=MODS[m].ram[1]});
+  var cap=state.capacity,pct=Math.min(100,hi/cap*100);
+  ramFill.style.width=pct+'%';
+  ramFill.classList.remove('warn','over');ramNote.className='';
+  if(active.length===0){
+    ramText.textContent='0 ГБ / '+cap+' ГБ';
+    ramNote.textContent='Включите хотя бы один профиль — полигон пуст.';
+  }else{
+    ramText.textContent='≈ '+lo+'–'+hi+' ГБ / '+cap+' ГБ';
+    if(hi<=cap*.75){ramNote.className='ok';ramNote.textContent='Помещается свободно — можно добавить ещё профиль.';}
+    else if(hi<=cap){ramFill.classList.add('warn');ramNote.className='warn';ramNote.textContent='Впритык: следите за heap JVM и лимитами контейнеров.';}
+    else{ramFill.classList.add('over');ramNote.className='over';ramNote.textContent='Перебор RAM — всё сразу не запускайте, для этого и нужны compose-профили.';}
+  }
+  /* команда */
+  if(active.length===0){
+    cmdCode.innerHTML='<span class="c-comment"># включите хотя бы один профиль ↑</span>';
+    lastCmd='';copyBtn.disabled=true;
+  }else{
+    var html='<span class="c-base">docker compose</span>';
+    var parts=['docker compose'];
+    active.forEach(function(m){
+      html+=' <span class="c-flag">--profile</span> <span class="c-p h-'+MODS[m].hue+'" style="color:var(--h)">'+m+'</span>';
+      parts.push('--profile '+m);
+    });
+    html+=' <span class="c-base">up -d</span>';parts.push('up -d');
+    cmdCode.innerHTML=html;lastCmd=parts.join(' ');copyBtn.disabled=false;
+  }
+}
+renderLab();
+
+/* ---------- КОПИРОВАНИЕ ---------- */
+copyBtn.addEventListener('click',function(){
+  if(!lastCmd)return;
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');ta.value=lastCmd;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);
+      showToast(ok?'Команда скопирована':'Не удалось скопировать — выделите вручную');
+    }catch(e){showToast('Не удалось скопировать — выделите вручную');}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastCmd).then(function(){showToast('Команда скопирована')},fallback);
+  }else fallback();
+});
+
 })();
 </script>
-
 </body>
 </html>
