@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Engineer — интерактивное портфолио</title>
+<meta name="description" content="Интерактивное портфолио дата-инженера: живой пайплайн Kafka → Spark → Iceberg → ClickHouse → Superset.">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --bg2: #0f141b;
+    --panel: #11161d;
+    --panel2: #161d26;
+    --border: #1f2937;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --c-source: #7aa2f7;
+    --c-kafka: #f7768e;
+    --c-spark: #ff9e64;
+    --c-iceberg: #7dcfff;
+    --c-clickhouse: #e0af68;
+    --c-superset: #9ece6a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(122,162,247,.08), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 110%, rgba(158,206,106,.05), transparent);
+  }
+  ::selection { background: rgba(122,162,247,.35); }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+    background: rgba(11,15,20,.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--mono); font-size: 15px; color: var(--text); text-decoration: none; }
+  .logo b { color: var(--c-source); font-weight: 600; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav a {
+    font-family: var(--mono); font-size: 12.5px;
+    color: var(--muted); text-decoration: none;
+    padding: 5px 10px; border-radius: 6px;
+    transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--panel2); }
+  .status {
+    font-family: var(--mono); font-size: 12px; color: var(--c-superset);
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c-superset);
+    box-shadow: 0 0 8px var(--c-superset);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 50% { opacity: .4; } }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 28px; text-align: center; }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 13px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--c-source); margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 700; letter-spacing: -.02em; }
+  .hero h1 .name { color: var(--c-source); }
+  .hero p.sub {
+    max-width: 640px; margin: 16px auto 0; color: var(--muted); font-size: 17px;
+  }
+  .hero .cta {
+    margin-top: 28px; display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 14px;
+    color: var(--bg); background: var(--c-source);
+    border: none; border-radius: 8px; padding: 12px 22px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .hero .cta:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(122,162,247,.35); }
+
+  /* ---------- pipeline ---------- */
+  .pipeline-wrap {
+    margin-top: 36px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .pipeline-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+  }
+  .pipeline-head .hint { color: var(--muted); }
+  .pipeline-head .hint b { color: var(--text); font-weight: 600; }
+  .pipeline-scroll { overflow-x: auto; }
+  .pipeline-scroll svg { display: block; min-width: 980px; width: 100%; height: auto; }
+
+  .edge { fill: none; stroke: #263140; stroke-width: 2; }
+  .edge.lit { stroke-width: 2.5; }
+  .edge-dash {
+    fill: none; stroke-width: 2; stroke-dasharray: 4 10; opacity: .55;
+    animation: flow 1.2s linear infinite;
+  }
+  @keyframes flow { to { stroke-dashoffset: -14; } }
+
+  .node { cursor: pointer; outline: none; }
+  .node rect.body {
+    fill: var(--panel2); stroke: var(--border); stroke-width: 1.5; rx: 12;
+    transition: stroke .2s, filter .2s;
+  }
+  .node:hover rect.body, .node:focus-visible rect.body { stroke: var(--node-c); }
+  .node.lit rect.body { stroke: var(--node-c); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--node-c) 45%, transparent)); }
+  .node.active rect.body { fill: color-mix(in srgb, var(--node-c) 12%, var(--panel2)); }
+  .node text { pointer-events: none; }
+  .node .n-icon { font-size: 24px; }
+  .node .n-name { font-family: var(--mono); font-size: 14px; font-weight: 600; fill: var(--text); }
+  .node .n-sub { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  .node .n-badge {
+    font-family: var(--mono); font-size: 10px; fill: var(--node-c);
+    opacity: 0; transition: opacity .2s;
+  }
+  .node.lit .n-badge { opacity: 1; }
+
+  .particle { pointer-events: none; }
+
+  /* ---------- log ticker ---------- */
+  .log {
+    border-top: 1px solid var(--border);
+    padding: 10px 18px; height: 118px; overflow: hidden;
+    font-family: var(--mono); font-size: 12px; line-height: 1.75;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .log .line { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .line .t { color: #556270; }
+  .log .line .lvl { color: var(--c-superset); }
+  .log .line .svc { font-weight: 600; }
+
+  /* ---------- detail panel ---------- */
+  .panel {
+    margin-top: 26px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .35s, transform .35s;
+  }
+  .panel.show { opacity: 1; transform: none; }
+  .panel-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+  }
+  .panel-head .chip {
+    font-family: var(--mono); font-size: 12px; padding: 4px 12px;
+    border-radius: 999px; border: 1px solid var(--chip-c);
+    color: var(--chip-c); background: color-mix(in srgb, var(--chip-c) 10%, transparent);
+    white-space: nowrap;
+  }
+  .panel-head h2 { font-size: 22px; font-weight: 650; }
+  .panel-head .topic { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .panel-body { padding: 24px; }
+
+  .lead { color: var(--muted); font-size: 16px; max-width: 760px; }
+  .lead + .lead { margin-top: 12px; }
+  .facts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .fact {
+    font-family: var(--mono); font-size: 12.5px; color: var(--text);
+    background: var(--panel2); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px;
+  }
+  .fact span { color: var(--muted); }
+
+  .skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .skill-group { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .skill-group h3 { font-family: var(--mono); font-size: 13px; color: var(--c-spark); margin-bottom: 10px; font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag {
+    font-family: var(--mono); font-size: 12px; color: var(--text);
+    background: rgba(255,255,255,.04); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 6px;
+  }
+
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .project {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color .2s, transform .2s;
+  }
+  .project:hover { border-color: var(--c-iceberg); transform: translateY(-3px); }
+  .project h3 { font-size: 17px; }
+  .project h3 .p-icon { margin-right: 8px; }
+  .project p { color: var(--muted); font-size: 14px; flex: 1; }
+  .project .tags { margin-top: 4px; }
+  .project a.plink { font-family: var(--mono); font-size: 12.5px; color: var(--c-iceberg); text-decoration: none; }
+  .project a.plink:hover { text-decoration: underline; }
+
+  .timeline { position: relative; padding-left: 26px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px;
+    width: 2px; background: var(--border);
+  }
+  .tl-item { position: relative; padding-bottom: 26px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: ""; position: absolute; left: -25px; top: 7px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--bg); border: 3px solid var(--c-clickhouse);
+  }
+  .tl-item .when { font-family: var(--mono); font-size: 12px; color: var(--c-clickhouse); }
+  .tl-item h3 { font-size: 16px; margin: 3px 0; }
+  .tl-item p { color: var(--muted); font-size: 14px; max-width: 720px; }
+
+  .contacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .contact {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; text-decoration: none; color: var(--text);
+    transition: border-color .2s, transform .2s;
+  }
+  .contact:hover { border-color: var(--c-superset); transform: translateY(-3px); }
+  .contact .c-icon { font-size: 22px; }
+  .contact .c-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .contact .c-value { font-size: 14.5px; font-weight: 600; }
+
+  footer {
+    border-top: 1px solid var(--border); margin-top: 60px; padding: 24px 28px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    header { padding: 12px 16px; }
+    nav { display: none; }
+    main { padding: 0 14px 60px; }
+    .hero { padding: 40px 0 18px; }
+    .panel-head { flex-wrap: wrap; }
+    .panel-head .topic { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .edge-dash, .status .dot { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top">etl<b>://</b>portfolio</a>
+  <nav id="nav"></nav>
+  <div class="status"><span class="dot"></span>pipeline: running</div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="kicker">Data Engineering Portfolio</div>
+    <h1>Привет, я <span class="name" id="hero-name"></span>.<br>Я строю пайплайны данных.</h1>
+    <p class="sub">Это портфолио устроено как настоящий ETL-пайплайн: вы — событие на входе.
+      Выберите ноду на схеме, и данные «дойдут» до нужного раздела.</p>
+    <button class="cta" id="cta">▶ запустить пайплайн</button>
+  </section>
+
+  <section class="pipeline-wrap" id="pipeline">
+    <div class="pipeline-head">
+      <span>dag: <b style="color:var(--text)">portfolio_ingest</b> · schedule: @once</span>
+      <span class="hint">кликните по <b>ноде</b>, чтобы открыть раздел</span>
+    </div>
+    <div class="pipeline-scroll">
+      <svg id="dag" viewBox="0 0 1200 240" role="group" aria-label="Схема пайплайна портфолио"></svg>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+
+<footer>
+  <span id="footer-left"></span>
+  <span>built as a single html file · no frameworks · <span id="year"></span></span>
+</footer>
+
+<script>
+/* =====================================================================
+   DATA — единственное место, которое нужно редактировать под себя.
+   Замените имя, тексты, проекты, опыт и контакты на свои.
+   ===================================================================== */
+const DATA = {
+  name: "Ваше Имя",
+  role: "Data Engineer",
+  about: [
+    "Я дата-инженер: проектирую и строю пайплайны — от ingestion до витрин и дашбордов. Люблю, когда данные текут по расписанию, схемы задокументированы, а падения видны в мониторинге раньше, чем о них спросит бизнес.",
+    "Мой домашний стенд etl_pc — это полноценная мини-платформа данных на Docker Compose: оркестрация, batch- и streaming-обработка, lakehouse-хранилище, аналитическая СУБД и BI. Этот сайт — её витрина."
+  ],
+  facts: [
+    ["focus", "batch + streaming ETL"],
+    ["подход", "инфраструктура как код"],
+    ["стек", "open source"],
+    ["формат", "remote / гибрид"]
+  ],
+  skills: [
+    { group: "Оркестрация", items: ["Airflow", "Docker Compose", "cron", "Python"] },
+    { group: "Обработка", items: ["Spark (batch)", "Spark Structured Streaming", "pandas", "SQL"] },
+    { group: "Стриминг", items: ["Kafka", "Kafka Connect", "schema registry"] },
+    { group: "Хранилища", items: ["Iceberg", "MinIO / S3", "PostgreSQL + pgvector", "ClickHouse", "MongoDB", "Redis"] },
+    { group: "BI и мониторинг", items: ["Superset", "Grafana", "Prometheus"] }
+  ],
+  projects: [
+    {
+      icon: "🏗️",
+      title: "etl_pc — домашняя data-платформа",
+      desc: "Self-hosted стенд на Docker Compose: Airflow оркестрирует Spark (batch + Structured Streaming), данные лежат в Iceberg поверх MinIO, аналитика — в ClickHouse, дашборды — в Superset. Kafka для стриминга, Prometheus + Grafana для мониторинга.",
+      tags: ["Airflow", "Spark", "Kafka", "Iceberg", "MinIO", "ClickHouse", "Superset", "Docker"],
+      link: { label: "github → репозиторий", url: "https://github.com/USERNAME/etl_pc" }
+    },
+    {
+      icon: "📦",
+      title: "Batch ETL: raw → витрины",
+      desc: "Шаблон проекта: ежедневный DAG забирает сырые данные, Spark чистит и обогащает, результат — партиционированные Iceberg-таблицы и витрины в ClickHouse. Замените этот текст описанием своего проекта.",
+      tags: ["Airflow", "Spark", "Iceberg", "ClickHouse"],
+      link: { label: "github → репозиторий", url: "https://github.com/USERNAME" }
+    },
+    {
+      icon: "⚡",
+      title: "Streaming: события в реальном времени",
+      desc: "Шаблон проекта: события идут в Kafka, Spark Structured Streaming агрегирует их в окнах и пишет в ClickHouse, Superset показывает live-дашборд. Замените этот текст описанием своего проекта.",
+      tags: ["Kafka", "Structured Streaming", "ClickHouse", "Superset"],
+      link: { label: "github → репозиторий", url: "https://github.com/USERNAME" }
+    }
+  ],
+  experience: [
+    { when: "2024 — н. в.", title: "Data Engineer · Компания", desc: "Замените на свой опыт: какие пайплайны строили, объёмы данных, что улучшили (SLA, стоимость, время доставки данных)." },
+    { when: "2022 — 2024", title: "Предыдущая роль", desc: "Ключевые задачи и измеримые результаты: например, «перевёл отчётность с ручных выгрузок на Airflow + ClickHouse, время подготовки отчёта — с дня до минут»." },
+    { when: "2021 — 2022", title: "Старт в данных", desc: "С чего начинали: SQL, Python, первые ETL. Образование и сертификаты тоже можно указать здесь." }
+  ],
+  contacts: [
+    { icon: "✉️", label: "email", value: "you@example.com", url: "mailto:you@example.com" },
+    { icon: "🐙", label: "github", value: "github.com/USERNAME", url: "https://github.com/USERNAME" },
+    { icon: "💬", label: "telegram", value: "@username", url: "https://t.me/username" },
+    { icon: "🔗", label: "linkedin", value: "in/username", url: "https://linkedin.com/in/username" }
+  ]
+};
+
+/* Ноды пайплайна: id, позиция, цвет, подписи и привязка к разделу DATA */
+const NODES = [
+  { id: "source",     x: 90,   icon: "🧑", name: "Visitor",    sub: "event source",   color: "var(--c-source)",     hex: "#7aa2f7", section: null },
+  { id: "kafka",      x: 300,  icon: "📨", name: "Kafka",      sub: "ingest",         color: "var(--c-kafka)",      hex: "#f7768e", section: "about",      title: "Обо мне",        topic: "topic: about.me" },
+  { id: "spark",      x: 510,  icon: "⚙️", name: "Spark",      sub: "transform",      color: "var(--c-spark)",      hex: "#ff9e64", section: "skills",     title: "Стек и навыки",  topic: "job: skills_transform" },
+  { id: "iceberg",    x: 720,  icon: "🧊", name: "Iceberg",    sub: "store · MinIO",  color: "var(--c-iceberg)",    hex: "#7dcfff", section: "projects",   title: "Проекты",        topic: "table: lake.projects" },
+  { id: "clickhouse", x: 930,  icon: "📊", name: "ClickHouse", sub: "analytics",      color: "var(--c-clickhouse)", hex: "#e0af68", section: "experience", title: "Опыт",           topic: "table: mart.experience" },
+  { id: "superset",   x: 1120, icon: "📈", name: "Superset",   sub: "visualize",      color: "var(--c-superset)",   hex: "#9ece6a", section: "contacts",   title: "Контакты",       topic: "dashboard: contact_me" }
+];
+const NODE_W = 150, NODE_H = 96, NODE_Y = 72;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* ---------- build DAG ---------- */
+const svg = $("#dag");
+const edges = [];
+for (let i = 0; i < NODES.length - 1; i++) {
+  const a = NODES[i], b = NODES[i + 1];
+  const x1 = a.x + NODE_W / 2, x2 = b.x - NODE_W / 2, y = NODE_Y + NODE_H / 2;
+  const d = `M ${x1} ${y} C ${x1 + 30} ${y}, ${x2 - 30} ${y}, ${x2} ${y}`;
+  const base = el("path", { d, class: "edge" }, svg);
+  const dash = el("path", { d, class: "edge-dash", stroke: b.hex }, svg);
+  edges.push({ base, dash, from: a.id, to: b.id, path: base });
+}
+
+const nodeEls = {};
+NODES.forEach((n, i) => {
+  const g = el("g", {
+    class: "node", tabindex: "0", role: "button",
+    "aria-label": n.section ? `${n.name} — открыть раздел «${n.title}»` : `${n.name} — источник событий`,
+    style: `--node-c:${n.hex}`
+  }, svg);
+  el("rect", { class: "body", x: n.x - NODE_W / 2, y: NODE_Y, width: NODE_W, height: NODE_H, rx: 12 }, g);
+  const icon = el("text", { class: "n-icon", x: n.x, y: NODE_Y + 32, "text-anchor": "middle" }, g);
+  icon.textContent = n.icon;
+  const name = el("text", { class: "n-name", x: n.x, y: NODE_Y + 56, "text-anchor": "middle" }, g);
+  name.textContent = n.name;
+  const sub = el("text", { class: "n-sub", x: n.x, y: NODE_Y + 74, "text-anchor": "middle" }, g);
+  sub.textContent = n.sub;
+  const badge = el("text", { class: "n-badge", x: n.x, y: NODE_Y - 10, "text-anchor": "middle" }, g);
+  badge.textContent = n.section ? "● processed" : "● emitting";
+  g.addEventListener("click", () => selectNode(n.id, true));
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(n.id, true); } });
+  nodeEls[n.id] = g;
+});
+
+/* ---------- particles ---------- */
+const particles = [];
+function spawnParticle(edgeIdx, opts = {}) {
+  const edge = edges[edgeIdx];
+  const c = el("circle", {
+    class: "particle", r: opts.r || 3.5,
+    fill: opts.color || NODES[edgeIdx + 1].hex
+  }, svg);
+  if (opts.glow) c.style.filter = `drop-shadow(0 0 6px ${opts.color || NODES[edgeIdx + 1].hex})`;
+  particles.push({
+    el: c, edgeIdx, t: 0,
+    speed: opts.speed || (0.0035 + Math.random() * 0.0025),
+    burst: !!opts.burst, onArrive: opts.onArrive
+  });
+}
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(now - last, 50); last = now;
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.t += p.speed * dt / 16.7;
+    const path = edges[p.edgeIdx].path;
+    if (p.t >= 1) {
+      p.el.remove(); particles.splice(i, 1);
+      if (p.onArrive) p.onArrive();
+      continue;
+    }
+    const pt = path.getPointAtLength(p.t * path.getTotalLength());
+    p.el.setAttribute("cx", pt.x); p.el.setAttribute("cy", pt.y);
+  }
+  requestAnimationFrame(tick);
+}
+if (!reduceMotion) {
+  requestAnimationFrame(tick);
+  setInterval(() => {
+    if (document.hidden) return;
+    const i = Math.floor(Math.random() * edges.length);
+    if (particles.filter(p => !p.burst).length < 14) spawnParticle(i);
+  }, 450);
+}
+
+/* ---------- log ticker ---------- */
+const logEl = $("#log");
+const LOG_MSGS = [
+  ["Kafka", "consumer poll: 1 event (visitor.click)", "#f7768e"],
+  ["Spark", "batch OK: 128 rows transformed in 0.4s", "#ff9e64"],
+  ["Iceberg", "snapshot committed: lake.projects (s3://minio)", "#7dcfff"],
+  ["ClickHouse", "INSERT mart.experience: 42 rows, 0 errors", "#e0af68"],
+  ["Superset", "dashboard refreshed: contact_me", "#9ece6a"],
+  ["Airflow", "dag portfolio_ingest: all tasks success", "#7aa2f7"],
+  ["Prometheus", "scrape ok: 12/12 targets up", "#9ece6a"]
+];
+function logLine(svc, msg, color) {
+  const t = new Date().toTimeString().slice(0, 8);
+  const div = document.createElement("div");
+  div.className = "line";
+  div.innerHTML = `<span class="t">[${t}]</span> <span class="lvl">INFO</span> <span class="svc" style="color:${color}">${esc(svc)}</span>: ${esc(msg)}`;
+  logEl.appendChild(div);
+  while (logEl.children.length > 5) logEl.firstChild.remove();
+}
+LOG_MSGS.slice(0, 4).forEach(m => logLine(...m));
+setInterval(() => { if (!document.hidden) logLine(...LOG_MSGS[Math.floor(Math.random() * LOG_MSGS.length)]); }, 2600);
+
+/* ---------- section renderers ---------- */
+const RENDER = {
+  about() {
+    return DATA.about.map(p => `<p class="lead">${esc(p)}</p>`).join("") +
+      `<div class="facts">${DATA.facts.map(([k, v]) => `<div class="fact"><span>${esc(k)}:</span> ${esc(v)}</div>`).join("")}</div>`;
+  },
+  skills() {
+    return `<div class="skill-groups">${DATA.skills.map(g => `
+      <div class="skill-group"><h3>${esc(g.group)}</h3>
+      <div class="tags">${g.items.map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></div>`).join("")}</div>`;
+  },
+  projects() {
+    return `<div class="projects">${DATA.projects.map(p => `
+      <div class="project">
+        <h3><span class="p-icon">${p.icon}</span>${esc(p.title)}</h3>
+        <p>${esc(p.desc)}</p>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        ${p.link ? `<a class="plink" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.label)}</a>` : ""}
+      </div>`).join("")}</div>`;
+  },
+  experience() {
+    return `<div class="timeline">${DATA.experience.map(e => `
+      <div class="tl-item"><div class="when">${esc(e.when)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p></div>`).join("")}</div>`;
+  },
+  contacts() {
+    return `<div class="contacts">${DATA.contacts.map(c => `
+      <a class="contact" href="${esc(c.url)}" target="_blank" rel="noopener">
+        <span class="c-icon">${c.icon}</span>
+        <span><div class="c-label">${esc(c.label)}</div><div class="c-value">${esc(c.value)}</div></span>
+      </a>`).join("")}</div>`;
+  }
+};
+
+/* ---------- selection & burst animation ---------- */
+const panel = $("#panel");
+let activeId = null, burstRunning = false;
+
+function paintProgress(targetIdx) {
+  NODES.forEach((n, i) => {
+    nodeEls[n.id].classList.toggle("lit", i <= targetIdx);
+    nodeEls[n.id].classList.toggle("active", n.id === activeId);
+  });
+  edges.forEach((e, i) => {
+    const lit = i < targetIdx;
+    e.base.classList.toggle("lit", lit);
+    e.base.style.stroke = lit ? NODES[i + 1].hex : "";
+    e.dash.style.opacity = lit ? ".9" : ".55";
+  });
+}
+
+function openPanel(node) {
+  panel.classList.remove("show");
+  panel.innerHTML = `
+    <div class="panel-head" style="--chip-c:${node.hex}">
+      <span class="chip">${node.icon} ${esc(node.name)}</span>
+      <h2>${esc(node.title)}</h2>
+      <span class="topic">${esc(node.topic)}</span>
+    </div>
+    <div class="panel-body">${RENDER[node.section]()}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("show")));
+}
+
+function selectNode(id, animate) {
+  const idx = NODES.findIndex(n => n.id === id);
+  const node = NODES[idx];
+  if (!node.section) {
+    logLine("Visitor", "event emitted: hello_portfolio", node.hex);
+    if (!reduceMotion) for (let k = 0; k < 3; k++) setTimeout(() => spawnParticle(0, { glow: true }), k * 180);
+    return;
+  }
+  activeId = id;
+  document.querySelectorAll("nav a").forEach(a => a.style.color = a.dataset.id === id ? node.hex : "");
+
+  const finish = () => {
+    paintProgress(idx);
+    openPanel(node);
+    logLine(node.name, `section served: ${node.section} → visitor`, node.hex);
+    burstRunning = false;
+  };
+
+  if (!animate || reduceMotion || burstRunning) { finish(); return; }
+  burstRunning = true;
+  paintProgress(0);
+  logLine("Visitor", `event emitted: open.${node.section}`, NODES[0].hex);
+  let step = 0;
+  const hop = () => {
+    if (step >= idx) { finish(); return; }
+    const from = NODES[step];
+    spawnParticle(step, {
+      burst: true, glow: true, r: 5, speed: 0.045, color: from.hex,
+      onArrive: () => {
+        step++;
+        paintProgress(step);
+        logLine(NODES[step].name, `received batch from ${NODES[step - 1].name}`, NODES[step].hex);
+        hop();
+      }
+    });
+  };
+  hop();
+}
+
+/* ---------- static content ---------- */
+$("#hero-name").textContent = DATA.name;
+$("#footer-left").textContent = `${DATA.name} · ${DATA.role}`;
+$("#year").textContent = new Date().getFullYear();
+document.title = `${DATA.name} — ${DATA.role}`;
+
+const nav = $("#nav");
+NODES.filter(n => n.section).forEach(n => {
+  const a = document.createElement("a");
+  a.href = "#pipeline";
+  a.textContent = n.title.toLowerCase();
+  a.dataset.id = n.id;
+  a.addEventListener("click", (e) => { e.preventDefault(); selectNode(n.id, true); });
+  nav.appendChild(a);
+});
+
+$("#cta").addEventListener("click", () => {
+  selectNode("kafka", true);
+  $("#pipeline").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+});
+
+/* стартовое состояние: пайплайн «прогрет», открыт раздел «Обо мне» */
+paintProgress(NODES.length - 1);
+activeId = "kafka";
+paintProgress(NODES.length - 1);
+openPanel(NODES[1]);
+nodeEls.kafka.classList.add("active");
+</script>
+</body>
+</html>
