@@ -1,0 +1,64 @@
+:root{
+  --p-blue:oklch(.48 .2 255);--p-paper:oklch(.975 .014 240);--p-ink:oklch(.25 .055 255);
+  --bg:var(--p-paper);--text:var(--p-ink);--muted:oklch(.46 .045 250);--line:oklch(.78 .07 245);--accent:var(--p-blue);--on-accent:oklch(.98 .01 240);--focus:oklch(.55 .22 30);--radius:0;
+}
+body{font-family:"Segoe UI",Arial,sans-serif;background-color:var(--bg);background-image:linear-gradient(color-mix(in oklch,var(--line) 30%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in oklch,var(--line) 30%,transparent) 1px,transparent 1px);background-size:32px 32px;color:var(--text)}
+.header{padding-block:20px;border-bottom:2px solid var(--accent);background:var(--bg)}
+.header__inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{font:900 1rem/1.2 Consolas,monospace;text-decoration:none;text-transform:uppercase;letter-spacing:.08em}
+.brand span{display:block;margin-top:4px;color:var(--accent);font-size:.65rem}
+.hero{position:relative;padding-block:80px;border-bottom:2px solid var(--accent)}
+.hero__grid{display:grid;grid-template-columns:1fr 320px;gap:64px;align-items:end}
+.hero__code{margin-bottom:24px;color:var(--accent);font:700 .75rem/1.4 Consolas,monospace;letter-spacing:.12em}
+.hero h1{max-width:12ch;margin-bottom:28px;font:900 clamp(3.5rem,7vw,7rem)/.95 Consolas,monospace;letter-spacing:-.08em;text-transform:uppercase}
+.hero h1 span{color:var(--accent)}
+.hero__lead{max-width:64ch;margin-bottom:32px;color:var(--muted);font-size:1.05rem}
+.hero__actions{display:flex;flex-wrap:wrap;gap:12px}
+.spec{position:relative;border:1px solid var(--accent);background:color-mix(in oklch,var(--bg) 90%,transparent)}
+.spec__head{padding:12px 16px;border-bottom:1px solid var(--accent);color:var(--accent);font:700 .7rem/1.4 Consolas,monospace}
+.spec dl{margin:0;padding:8px 16px}
+.spec dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px dashed var(--line);font:400 .78rem/1.4 Consolas,monospace}
+.spec dl div:last-child{border:0}
+.spec dt{color:var(--muted)}.spec dd{margin:0;text-align:right;font-weight:700}
+.spec__cross{position:absolute;right:-11px;top:-11px;width:22px;height:22px;background:var(--bg)}
+.spec__cross::before,.spec__cross::after{content:"";position:absolute;background:var(--accent)}
+.spec__cross::before{left:10px;top:0;width:1px;height:22px}.spec__cross::after{left:0;top:10px;width:22px;height:1px}
+.section-head{border-bottom:1px solid var(--accent);padding-bottom:20px}
+.section-head h2{font-family:Consolas,monospace;text-transform:uppercase;letter-spacing:-.05em}
+.project-list{border-top:1px solid var(--accent)}
+.project{display:grid;grid-template-columns:64px minmax(0,1fr) 220px;gap:28px;padding-block:28px;border-bottom:1px solid var(--accent)}
+.project__num{padding-top:4px;color:var(--accent);font:700 .85rem/1 Consolas,monospace}
+.project__main{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.65fr);gap:28px}
+.project h3{margin-bottom:12px;font-size:1.55rem;letter-spacing:-.035em}
+.project p{margin-bottom:16px;color:var(--muted)}
+.project__result{padding-left:20px;border-left:1px solid var(--line);font-size:.85rem}
+.project__result strong{display:block;margin-bottom:8px;color:var(--accent);font:700 .68rem/1.4 Consolas,monospace;text-transform:uppercase}
+.project__side{display:flex;flex-direction:column;gap:12px}
+.project__thumb{height:110px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.project__thumb img{width:100%;height:100%;object-fit:cover;filter:saturate(.4) contrast(1.05)}
+.project .tags{gap:5px}.project .tag{border-radius:0;font-family:Consolas,monospace;font-size:.65rem}
+.project .text-link{margin-top:auto;color:var(--accent);font:700 .75rem/1.4 Consolas,monospace;text-transform:uppercase}
+.ai{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:40px;border:2px solid var(--accent);background:var(--bg)}
+.ai::before{content:"FUTURE / AI";position:absolute;right:16px;top:-24px;padding:2px 8px;background:var(--bg);color:var(--accent);font:700 .65rem/1.4 Consolas,monospace;letter-spacing:.1em}
+.ai h2{font:900 clamp(2rem,4vw,3.8rem)/1 Consolas,monospace;letter-spacing:-.06em;text-transform:uppercase}
+.ai p{color:var(--muted)}
+.ai__schema{display:flex;align-items:center;justify-content:center;gap:8px;min-height:200px;border:1px dashed var(--accent);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:14px 14px}
+.ai__schema span{display:flex;align-items:center;justify-content:center;min-width:74px;min-height:74px;padding:8px;border:1px solid var(--accent);background:var(--bg);color:var(--accent);font:700 .68rem/1.3 Consolas,monospace;text-align:center}
+.ai__schema i{color:var(--accent);font-style:normal}
+@media(max-width:960px){.hero__grid{grid-template-columns:1fr}.spec{max-width:520px}.project{grid-template-columns:48px minmax(0,1fr)}.project__side{grid-column:2;flex-direction:row;flex-wrap:wrap}.project__thumb{width:220px}.ai{grid-template-columns:1fr}}
+@media(max-width:700px){.header__inner{align-items:flex-start;flex-direction:column}.hero{padding-block:56px}.hero h1{font-size:clamp(2.8rem,14vw,4.5rem)}.project{grid-template-columns:1fr;gap:12px}.project__main{grid-template-columns:1fr}.project__side{grid-column:auto}.project__result{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}.project__thumb{width:100%;height:auto;aspect-ratio:16/7}.ai{padding:28px 20px}.ai__schema{flex-wrap:wrap;padding:20px}.ai__schema i{transform:rotate(90deg)}}
+
+/* Resume sheet and stack register */
+.profile{padding-top:64px}
+.profile__eyebrow{display:inline-block;margin-bottom:12px;color:var(--accent);font:700 .68rem/1.4 Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+.profile__grid{display:grid;grid-template-columns:1.2fr .8fr;border:1px solid var(--accent);background:var(--bg)}
+.experience,.skills{padding:28px}.skills{border-left:1px solid var(--accent)}
+.profile__label{padding-bottom:12px;margin-bottom:4px;border-bottom:1px dashed var(--line);color:var(--accent);font:700 .7rem/1.4 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.job{padding-block:20px}.job+.job{border-top:1px dashed var(--line)}
+.job__top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:10px}.job h3{margin:0;font:700 1rem/1.4 Consolas,monospace}.job__top>span{color:var(--accent);font:700 .68rem/1.4 Consolas,monospace;white-space:nowrap}.job p{margin:0;color:var(--muted);font-size:.9rem}
+.skill-list{counter-reset:skill}.skill-list li{counter-increment:skill;position:relative;padding:13px 0 13px 36px;border-bottom:1px dashed var(--line);font-size:.83rem}.skill-list li::before{content:"0" counter(skill);position:absolute;left:0;color:var(--accent);font:700 .68rem/1.8 Consolas,monospace}
+.stack{margin-top:24px}.stack__title{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 16px;border:1px solid var(--accent);border-bottom:0;background:var(--bg)}.stack__title h3{margin:0;font:700 .85rem/1.4 Consolas,monospace;text-transform:uppercase}.stack__title>span{color:var(--accent);font:700 .68rem/1.4 Consolas,monospace}
+.stack__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--accent);background:var(--accent)}
+.stack__group{min-height:158px;padding:22px;background:var(--bg)}.stack__group h4{margin:0 0 14px;color:var(--accent);font:700 .72rem/1.4 Consolas,monospace;text-transform:uppercase}.stack__group p{margin:0;color:var(--muted);font:400 .78rem/1.85 Consolas,monospace}.stack__group small{display:block;margin-top:12px;color:var(--accent);font:700 .66rem/1.5 Consolas,monospace}.stack__group--ai{background:color-mix(in oklch,var(--accent) 9%,var(--bg))}
+@media(max-width:800px){.profile__grid{grid-template-columns:1fr}.skills{border-left:0;border-top:1px solid var(--accent)}.stack__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.experience,.skills{padding:22px 18px}.job__top{align-items:flex-start;flex-direction:column;gap:6px}.stack__grid{grid-template-columns:1fr}.stack__group{min-height:0}}
